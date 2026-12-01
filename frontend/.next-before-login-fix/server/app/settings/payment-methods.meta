@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/settings/layout,_N_T_/settings/payment-methods/layout,_N_T_/settings/payment-methods/page,_N_T_/settings/payment-methods"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/af3b2f4bd150b251add822093c293ead5b08bd1805a18de1d9cc36161e655b81/$/settings/payment-methods",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/settings/payment-methods/page"
+    },
+    "isFallback": false
+  }
+}

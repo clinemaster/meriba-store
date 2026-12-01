@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/damaged-products/layout,_N_T_/damaged-products/page,_N_T_/damaged-products"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/5dd9ee29e342aedf4d7fb5fd1ffa858f514587ffe1fcc01eaf7e810641b4300f/$/damaged-products",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/damaged-products/page"
+    },
+    "isFallback": false
+  }
+}

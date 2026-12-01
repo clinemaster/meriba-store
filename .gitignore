@@ -1,0 +1,44 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+backend/staticfiles/
+backend/logs/
+
+# Node
+node_modules/
+.next/
+.next-login-preview/
+.next-e2e/
+.next-browsertest/
+out/
+coverage/
+e2e-results/
+frontend/e2e/.fixtures/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# Business data and backups never belong in Git
+*.xlsx
+*.xls
+*.docx
+*.dump
+*.sql.gz
+backups/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+.claude/
+
+# Recovered VPS Git reference
+.git-vps-reference
