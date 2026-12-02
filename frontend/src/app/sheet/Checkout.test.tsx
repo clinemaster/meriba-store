@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { priceCart, type CartEntry } from "@/lib/cart";
+import type { Sale } from "@/lib/types";
 
 import { Checkout } from "./Checkout";
 
@@ -33,19 +34,19 @@ const methods = [
 ];
 let salePosts: { request_key: string; items: unknown[]; payments: unknown[] }[];
 let saleResponder: () => Promise<Response>;
-let onSaved: ReturnType<typeof vi.fn>;
-let onClose: ReturnType<typeof vi.fn>;
-let onUnconfirmed: ReturnType<typeof vi.fn>;
-let onRefused: ReturnType<typeof vi.fn>;
+let onSaved: ReturnType<typeof vi.fn<(sale: Sale) => void>>;
+let onClose: ReturnType<typeof vi.fn<() => void>>;
+let onUnconfirmed: ReturnType<typeof vi.fn<(value: boolean) => void>>;
+let onRefused: ReturnType<typeof vi.fn<() => void>>;
 
 beforeEach(() => {
   document.cookie = "csrftoken=test-token";
   salePosts = [];
   saleResponder = () => json(savedSale, 201);
-  onSaved = vi.fn();
-  onClose = vi.fn();
-  onUnconfirmed = vi.fn();
-  onRefused = vi.fn();
+  onSaved = vi.fn<(sale: Sale) => void>();
+  onClose = vi.fn<() => void>();
+  onUnconfirmed = vi.fn<(value: boolean) => void>();
+  onRefused = vi.fn<() => void>();
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     if (url.includes("/sales/") && init?.method === "POST") {
       salePosts.push(JSON.parse(String(init.body)));
