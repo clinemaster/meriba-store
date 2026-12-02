@@ -49,7 +49,7 @@ export default function PaymentsPage() {
       <PageTitle title="Payments" help={office
         ? "Money collected by cash, each mobile money provider and each bank, beside the sales it must match. Click any figure to see the payments behind it."
         : "Your own payments: cash, mobile money and bank. Click any figure to see the payments behind it."}
-        action={office ? <Link href="/settings/payment-methods" className="btn-secondary">Payment methods</Link> : undefined} />
+        action={office ? <Link href="/settings/payment-methods" className="btn-secondary btn-view">Payment methods</Link> : undefined} />
 
       <section className="card no-print space-y-3" aria-label="Filters">
         <div className="flex flex-wrap gap-2">

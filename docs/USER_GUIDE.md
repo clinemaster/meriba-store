@@ -28,25 +28,39 @@ The Daily Sheet is the same sheet as in Excel: one row for each product. It is t
 
 1. Press **Daily Sheet**. (After Start Day it opens by itself.)
 2. Find the product. Typing part of its name in **Find a product on the sheet** shortens the list.
-3. In the **Add to Sales** box on that row, type the quantity sold and press **Save**.
-4. Check the **Total to pay**. If the product is also sold by the crate, choose it under **Sold as**.
-5. Choose how the customer pays: **Cash**, **Mobile Money** or **Bank Transfer**.
+3. In the **Add to Sales** box on that row, type the quantity sold and press **Add**. The product appears in
+   **Current sale** at the bottom of the screen.
+4. Do the same for every other product the customer is buying. In **Current sale** you can:
+   - change a quantity with **−** and **+**, or type it;
+   - choose a crate or other package under **sold as**, where the product has one;
+   - **Remove** one product, or **Clear sale** to start again.
+5. Check the **Total** and press **Take payment**. **Back to the sale** returns you to change something.
+6. Choose how the customer pays: **Cash**, **Mobile Money** or **Bank Transfer**.
    - Cash: type the money the customer handed you. The screen shows the **change to give back**.
      Leave the box empty if they paid the exact amount.
    - Paying partly cash and partly mobile money? Press **Customer is paying with more than one method**
      and type each amount.
-6. Press **Save sale**. Wait for the green "Sale saved" message and the receipt number.
-7. Press **Share receipt** to send the receipt using the device share menu, or copy and paste it into WhatsApp or a text message. You can also press **Print Receipt**, then **Back to the sheet**.
+7. Press **Save sale**. Wait for the green "Sale saved" message and the receipt number.
+8. Press **Share receipt** to send the receipt using the device share menu, or copy and paste it into WhatsApp or a text message. You can also press **Print Receipt**, then **Back to the sheet**.
 
-The sheet has now added the quantity to **Sales** and worked out **Closing stock**, **Total Sales** and **Stock**.
-Each entry is for one product. A customer buying three products is three entries.
+The sheet has now added each quantity to **Sales** and worked out **Closing stock**, **Total Sales** and **Stock**.
+Everything the customer bought is one sale with one receipt. Nothing is saved, and stock does not change, until you
+press **Save sale**. A sale you have not saved yet is still there if you look at another page and come back; it is
+lost if you close the browser tab.
 
 **If something goes wrong**
 - *"Only 3 left in stock"* — you cannot sell more than the system has. Tell the Owner if the shelf shows more.
 - *"We could not reach the shop system"* — nothing is lost. Check the connection and press
-  **Complete Sale** again. The sale will be saved only once.
+  **Save sale** again. The sale will be saved only once. Do not clear the sale and type it again; if you must,
+  first look in **Today's Sales** to see whether it was saved.
 - You entered the wrong product and already completed the sale? You cannot change it.
   Tell the Accountant or Owner; they can cancel it with a reason.
+
+**On a phone or a tablet held upright** the Daily Sheet is a list of products instead of a wide table: each product shows
+its price and stock, with the quantity box and **Add to sale** right under it. **Current sale** is a bar at the bottom
+with the total and **Take payment**; press **Show items** to change or remove something. **Show the full sheet** brings
+the table back. Lists such as Today's Sales and Products also appear as cards, with a **Sort by** box, and the filters
+are behind a **Filters** button.
 
 ### 3. See your sales
 Press **Today's Sales**. Press **View** on a completed sale to see, print or share its receipt again.
@@ -326,7 +340,7 @@ Screens with stock figures refresh by themselves after each change and every 30 
 2. Under *Package configuration*, choose the package (for example Crate), how many it holds (for example 12) and its
    selling price, then **Add package**.
 3. The **Owner** presses **Verify** to confirm the number. Until then it cannot be sold.
-4. On the **Daily Sheet** the cashier chooses the crate under **Sold as** in the sale window. Selling one takes 12 bottles out of stock and adds 12 to the Sales column.
+4. On the **Daily Sheet** the cashier adds the product and chooses the crate under **sold as** in **Current sale**. Selling one takes 12 bottles out of stock and adds 12 to the Sales column.
 
 If the number is changed later it must be verified again. Past sales keep the number they were sold with.
 ## The Daily Sheet (Owner and Accountant)

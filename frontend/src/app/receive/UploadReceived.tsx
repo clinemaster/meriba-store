@@ -147,7 +147,7 @@ export function UploadReceived({ suppliers, products, onClose, onImported }: {
             Add a whole delivery from an Excel file. Every row is matched to a product and shown here first. Stock changes only when you press Confirm and Import Stock.
           </p>
         </div>
-        <button type="button" className="btn-secondary" onClick={onClose}>Close</button>
+        <button type="button" className="btn-secondary btn-cancel" onClick={onClose}>Close</button>
       </div>
       {problem && <Alert kind="error">{problem}</Alert>}
 
@@ -276,7 +276,7 @@ export function UploadReceived({ suppliers, products, onClose, onImported }: {
                       </td>
                       <td className={PIN_ACTION}>
                         {r.match_status === "SKIPPED" ? null : r.excluded ? (
-                          <button type="button" className="btn-secondary min-h-[2.25rem] whitespace-nowrap" onClick={() => setEdit(r.row, { ...preview.edits[r.row], excluded: undefined })}>Include again</button>
+                          <button type="button" className="btn-secondary btn-add whitespace-nowrap" onClick={() => setEdit(r.row, { ...preview.edits[r.row], excluded: undefined })}>Include again</button>
                         ) : (
                           <button type="button" className={`${r.match_status === "MATCHED" ? "btn-secondary" : "btn-primary"} min-h-[2.25rem] whitespace-nowrap`}
                             aria-label={`Review Excel row ${r.row}`} onClick={() => setReviewing(r)}>
@@ -317,7 +317,7 @@ export function UploadReceived({ suppliers, products, onClose, onImported }: {
               ].filter(Boolean).join("; ")}.
             </Alert>
           )}
-          <button type="button" className="btn-secondary" disabled={busy} onClick={() => { setPreview(null); setFile(null); setReason(""); }}>Choose another file</button>
+          <button type="button" className="btn-secondary btn-cancel" disabled={busy} onClick={() => { setPreview(null); setFile(null); setReason(""); }}>Choose another file</button>
           {asking && (
             <ConfirmToast
               message={`Add ${s.ready} row(s) to stock (${s.received_by_unit.map((u) => `${formatQty(u.quantity)} ${plural(u.unit, u.quantity)}`).join(", ")})? ${s.excluded + s.not_product_rows} row(s) are left out. Deliveries cannot be edited afterwards; a mistake is fixed with a stock adjustment.`}
@@ -402,9 +402,9 @@ function ReviewRow({ row, edit, products, onClose, onSave }: {
         <p className="text-sm text-slate-600">The file itself is not changed; your corrections are kept with this upload and recorded when it is imported.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-primary" onClick={save}>Save and check again</button>
-          <button type="button" className="btn-secondary" onClick={() => onSave({ ...edit, excluded: true })}>Exclude this row</button>
-          {Object.keys(edit).length > 0 && <button type="button" className="btn-secondary" onClick={() => onSave(null)}>Back to the file&apos;s values</button>}
-          <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn-secondary btn-delete" onClick={() => onSave({ ...edit, excluded: true })}>Exclude this row</button>
+          {Object.keys(edit).length > 0 && <button type="button" className="btn-secondary btn-cancel" onClick={() => onSave(null)}>Back to the file&apos;s values</button>}
+          <button type="button" className="btn-secondary btn-cancel" onClick={onClose}>Cancel</button>
         </div>
       </div>
     </Modal>

@@ -10,12 +10,17 @@ import type { ColumnDef } from "@/lib/columns";
 import { useColumnVisibility } from "@/lib/useColumnVisibility";
 import { api, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { addEntry, priceCart } from "@/lib/cart";
 import { formatDate, formatQty, formatTZS } from "@/lib/money";
 import { useLiveReload } from "@/lib/stockLevels";
 import type { CurrentDay, StockStatus } from "@/lib/types";
+import { useIsDesktop } from "@/lib/useIsDesktop";
 import { useLoad } from "@/lib/useLoad";
 
-import { SheetSale } from "./SheetSale";
+import { Checkout } from "./Checkout";
+import { ProductList } from "./ProductList";
+import { SaleCart } from "./SaleCart";
+import { useCart, usePacks } from "./useCart";
 
 /** The Daily Sheet: the shop's Excel worksheet for one day, with the workbook's headings, order and formulas. */
 type Line = {
@@ -54,7 +59,8 @@ export default function DailySheetPage() {
   // Today's sheet keeps up with sales made at the other tills; a past sheet never changes.
   useLiveReload(() => { if (sheet.data?.source === "LIVE") sheet.reload(); });
   const [typed, setTyped] = useState<Record<number, string>>({});
-  const [entry, setEntry] = useState<{ line: Line; quantity: number } | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [refused, setRefused] = useState<{ number: number; message: string } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [find, setFind] = useState("");
   const data = sheet.data;
@@ -72,12 +78,31 @@ export default function DailySheetPage() {
   const office = !!data?.columns.some((c) => c.key === "profit");
   // Sales are typed on today's sheet by whoever has started their day at the till.
   const canType = data?.source === "LIVE" && !!current.data?.shift && data.date === current.data.today;
+  // On a phone, the person selling gets a list of products with the quantity box beside each, not the wide sheet.
+  const desktop = useIsDesktop();
+  const [fullSheet, setFullSheet] = useState(false);
+  const list = canType && !desktop && !fullSheet;
 
-  function begin(line: Line) {
+  // The sale being put together. Its prices and stock come from today's sheet, so it is only shown with it.
+  const cart = useCart(current.data?.shift?.id ?? null);
+  const packs = usePacks(cart.entries.map((e) => e.productId), data);
+  const rows = canType ? priceCart(cart.entries, data.lines, packs) : [];
+  const inSale = (product: number | null) => rows.filter((r) => r.productId === product).reduce((sum, r) => sum + r.quantity * (r.factor ?? 1), 0);
+
+  function add(line: Line) {
     const quantity = Number(typed[line.number]);
-    if (!Number.isInteger(quantity) || quantity <= 0) return;
+    if (line.product === null || !Number.isInteger(quantity) || quantity <= 0) return;
+    const left = Number(line.closing_stock ?? 0);
+    const already = inSale(line.product);
+    if (already + quantity > left) {
+      setRefused({ number: line.number, message: `Only ${formatQty(left)} left in stock${already ? `, and ${formatQty(already)} already in this sale` : ""}.` });
+      return;
+    }
     setSaved(null);
-    setEntry({ line, quantity });
+    setRefused(null);
+    const added = { productId: line.product, unitId: null, name: line.details, quantity: String(quantity) };
+    cart.change((entries) => addEntry(entries, added));
+    setTyped((t) => ({ ...t, [line.number]: "" }));
   }
 
   return (
@@ -91,7 +116,7 @@ export default function DailySheetPage() {
           <div className="w-52"><Field label="Sheet for">{(p) => <input {...p} type="date" className="input" value={date || data?.date || ""} onChange={(e) => setDate(e.target.value)} />}</Field></div>
           <button className="btn-secondary" disabled={!data?.next_date} onClick={() => data?.next_date && setDate(data.next_date)}>Next sheet →</button>
           <button className="btn-secondary" onClick={() => setDate("")}>Today</button>
-          {data && data.lines.length > 0 && <a className="btn-secondary ml-auto" href={`/api/v1/daily-sheet/?date=${data.date}&download=csv`}>Download for Excel (CSV)</a>}
+          {data && data.lines.length > 0 && <a className="btn-secondary btn-download ml-auto" href={`/api/v1/daily-sheet/?date=${data.date}&download=csv`}>Download for Excel (CSV)</a>}
         </div>
       )}
 
@@ -99,7 +124,8 @@ export default function DailySheetPage() {
         <>
           <Alert kind={KIND[data.source]}><strong>{formatDate(data.date)}.</strong> {data.note}</Alert>
           {saved && <Alert kind="success">{saved}</Alert>}
-          {canType && <Alert kind="info">To record a sale, type the quantity sold in the “Add to Sales” box beside the product and press Save. You can do this as often as you need during the day; each entry is added to the Sales column.</Alert>}
+          {canType && list && <Alert kind="info">Type a quantity and press Add to sale for each product the customer is buying, then press Take payment once.</Alert>}
+          {canType && !list && <Alert kind="info">To record a sale, type the quantity sold in the “Add to Sales” box beside each product the customer is buying and press Add. Then press Take payment once, for one receipt. The Sales column changes when the sale is saved.</Alert>}
           {data.lines.length > 1 && (
             <div className="max-w-md"><Field label="Find a product on the sheet">{(p) => <input {...p} className="input" value={find} autoComplete="off" placeholder="Type part of the name" onChange={(e) => setFind(e.target.value)} />}</Field></div>
           )}
@@ -109,20 +135,30 @@ export default function DailySheetPage() {
           {data.source === "LIVE" && !current.loading && !current.data?.shift && (
             <Alert kind="info">Sales can be typed on this sheet by the person who has started their day at the till. <Link className="font-semibold underline" href="/day/start">Start Day</Link></Alert>
           )}
-          {data.lines_where_formula_differs > 0 && (
+          {!list && data.lines_where_formula_differs > 0 && (
             <Alert kind="warning">On {data.lines_where_formula_differs} line(s) a figure written in the workbook is not what the workbook&apos;s own formula gives (usually an empty cell). They are marked ⚠ and shown as written; nothing has been corrected.</Alert>
           )}
-          {data.lines_with_other_movements > 0 && (
+          {!list && data.lines_with_other_movements > 0 && (
             <Alert kind="info">{data.lines_with_other_movements} line(s) also had a return, a count correction or a breakage, which the Excel sheet has no column for. It is shown under “Other” so that closing stock still adds up.</Alert>
           )}
-          {data.lines_differing_from_recorded > 0 && (
+          {!list && data.lines_differing_from_recorded > 0 && (
             <Alert kind="info">On {data.lines_differing_from_recorded} line(s) the money actually taken differs from Sales × Sales price (a refund, a package sold at its own price, or a price changed during the day). The sheet keeps the Excel sum; the amount taken is shown beside it.</Alert>
           )}
 
-          <div className="card overflow-x-auto p-0">
+          {canType && !desktop && (
+            <button type="button" className="btn-secondary w-full sm:w-auto sm:self-start" onClick={() => setFullSheet((f) => !f)}>
+              {fullSheet ? "Show the product list" : "Show the full sheet"}
+            </button>
+          )}
+          {list && (visible.length > 0 ? (
+            <ProductList lines={visible} typed={typed} inSale={inSale} refused={refused}
+              onType={(number, value) => { setRefused(null); setTyped((t) => ({ ...t, [number]: value })); }}
+              onAdd={(l) => add(visible.find((v) => v.number === l.number)!)} />
+          ) : <p className="text-slate-600">{data.lines.length === 0 ? data.note : "No product matches what you typed."}</p>)}
+          {!list && <div className="card overflow-x-auto p-0">
             {data.lines.length > 0 && (
               <div className="flex flex-wrap justify-end gap-2 p-3 pb-0">
-                {!office && canType && <a className="btn-secondary" href={`/api/v1/daily-sheet/?date=${data.date}&download=csv`}>Download for Excel (CSV)</a>}
+                {!office && canType && <a className="btn-secondary btn-download" href={`/api/v1/daily-sheet/?date=${data.date}&download=csv`}>Download for Excel (CSV)</a>}
                 <ColumnPicker visibility={cols} />
               </div>
             )}
@@ -162,11 +198,15 @@ export default function DailySheetPage() {
                         {canType && (
                           <td>
                             {l.product && left > 0 ? (
-                              <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); begin(l); }}>
-                                <input aria-label={`Quantity of ${l.details} sold`} className="input min-h-[2.5rem] w-20 text-center" inputMode="numeric" placeholder="0"
-                                  value={typed[l.number] ?? ""} onChange={(e) => setTyped((t) => ({ ...t, [l.number]: e.target.value.replace(/\D/g, "") }))} />
-                                <button className="btn-secondary min-h-[2.5rem] px-3" disabled={!Number(typed[l.number])} aria-label={`Save sale of ${l.details}`}>Save</button>
-                              </form>
+                              <>
+                                <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); add(l); }}>
+                                  <input aria-label={`Quantity of ${l.details} sold`} className="input min-h-[2.5rem] w-20 text-center" inputMode="numeric" placeholder="0"
+                                    value={typed[l.number] ?? ""} onChange={(e) => { setRefused(null); setTyped((t) => ({ ...t, [l.number]: e.target.value.replace(/\D/g, "") })); }} />
+                                  <button className="btn-secondary btn-add" disabled={!Number(typed[l.number])} aria-label={`Add ${l.details} to the sale`}>Add</button>
+                                </form>
+                                {inSale(l.product) > 0 && <span className="block text-sm font-semibold text-brand-700">{formatQty(inSale(l.product))} in this sale</span>}
+                                {refused?.number === l.number && <span role="alert" className="block text-sm font-semibold text-red-800">⚠ {refused.message}</span>}
+                              </>
                             ) : <span className="text-sm text-slate-600">{l.product ? "Out of stock" : ""}</span>}
                           </td>
                         )}
@@ -183,7 +223,12 @@ export default function DailySheetPage() {
                 </tfoot>
               </table>
             )}
-          </div>
+          </div>}
+
+          {rows.length > 0 && (
+            <SaleCart rows={rows} unconfirmed={cart.unconfirmed} onChange={(edit) => { setRefused(null); cart.change(edit); }} onClear={cart.clear}
+              onCheckout={() => { setSaved(null); setPaying(true); sheet.reload(); /* the latest prices and stock */ }} />
+          )}
 
           {data.stock_value && (
             <section aria-label="Stock value" className="card">
@@ -208,10 +253,12 @@ export default function DailySheetPage() {
         </>
       )}
 
-      {entry && (
-        <SheetSale line={entry.line} quantity={entry.quantity} onClose={() => setEntry(null)}
+      {/* Outside the sheet itself, so a refresh that fails does not close the window in the middle of a sale. */}
+      {paying && (
+        <Checkout rows={rows} requestKey={cart.requestKey} unconfirmed={cart.unconfirmed} onUnconfirmed={cart.setUnconfirmed}
+          onClose={() => setPaying(false)} onRefused={sheet.reload}
           onSaved={(sale) => {
-            setTyped((t) => ({ ...t, [entry.line.number]: "" }));
+            cart.clear();
             setSaved(`Saved: ${sale.items.map((i) => `${formatQty(i.quantity)} ${i.unit_name} × ${i.product_name}`).join(", ")}, ${formatTZS(sale.total)}. Receipt ${sale.receipt_number}.`);
             sheet.reload();
           }} />
@@ -266,7 +313,7 @@ function EmptyProfitCells({ onOpen, onChanged }: { onOpen: (date: string) => voi
                 <td>{c.correction
                   ? <span className="text-sm">Approved {n(c.correction.approved_value)} by {c.correction.approved_by}, {formatDate(c.correction.approved_at)}. {c.correction.reason}</span>
                   : user?.role === "OWNER"
-                    ? <button className="btn-secondary min-h-[2.5rem]" onClick={() => { setOpen(c); setValue(""); setReason(""); setProblem(null); }}>Approve a figure…</button>
+                    ? <button className="btn-secondary" onClick={() => { setOpen(c); setValue(""); setReason(""); setProblem(null); }}>Approve a figure…</button>
                     : <span className="text-sm text-slate-600">Waiting for the Owner</span>}</td>
               </tr>
             ))}
@@ -287,7 +334,7 @@ function EmptyProfitCells({ onOpen, onChanged }: { onOpen: (date: string) => voi
                   message: `Record ${n(value)} as the approved Profit for ${open.product} (${open.worksheet}, row ${open.row})? It cannot be replaced afterwards.`,
                   yes: "Yes, record it", run: approve,
                 })}>{busy ? "Saving…" : "Record the approved figure"}</button>
-              <button className="btn-secondary" disabled={busy} onClick={() => setOpen(null)}>Cancel</button>
+              <button className="btn-secondary btn-cancel" disabled={busy} onClick={() => setOpen(null)}>Cancel</button>
             </div>
           </div>
           {confirmation}

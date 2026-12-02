@@ -98,7 +98,7 @@ export default function SalesPage() {
       />
       <div className="card">
         {rows.length > 0 && <TableToolbar><ColumnPicker visibility={cols} /></TableToolbar>}
-        <DataTable label="Sales" columns={defs} visibility={cols} rows={rows} rowKey={(s) => s.id}
+        <DataTable label="Sales" serialOffset={(page - 1) * 25} columns={defs} visibility={cols} rows={rows} rowKey={(s) => s.id}
           loading={sales.loading && !sales.data} error={sales.error} empty={`No sales recorded for ${formatDate(date)}.`}
           rowClassName={(s) => (voided(s) ? "text-slate-500" : "")}
           actions={(s) => <ActionButton aria-label={`View receipt ${s.receipt_number}`} onClick={() => setOpen(s)}>View</ActionButton>} />
@@ -125,18 +125,18 @@ export default function SalesPage() {
               </Field>
               <div className="flex gap-3">
                 <button className="btn-danger" disabled={busy || asking} onClick={askToCancel}>{busy ? "Cancelling…" : "Cancel this sale"}</button>
-                <button className="btn-secondary" onClick={() => setVoiding(false)}>Keep the sale</button>
+                <button className="btn-secondary btn-cancel" onClick={() => setVoiding(false)}>Keep the sale</button>
               </div>
             </div>
           ) : (
             <div className="no-print mx-auto mt-4 grid w-full max-w-sm grid-cols-5 gap-1">
-              <button className="btn-primary min-h-11 w-full min-w-0 whitespace-normal break-words px-1 py-1 text-center text-xs leading-tight" onClick={() => window.print()}>Print</button>
+              <button className="btn-primary w-full min-w-0 gap-1 px-1 text-center" onClick={() => window.print()}><span aria-hidden>🖨️</span>Print</button>
               {open.status === "COMPLETED" && <ShareReceipt sale={open} shop={shop.data} compact />}
-              <button className="btn-secondary min-h-11 w-full min-w-0 whitespace-normal break-words px-1 py-1 text-center text-xs leading-tight" onClick={close}>Close</button>
+              <button className="btn-cancel w-full min-w-0 gap-1 px-1" onClick={close}><span aria-hidden>✕</span>Close</button>
               {office && open.status === "COMPLETED" && (
                 <>
-                  <button className="btn-secondary min-h-11 w-full min-w-0 whitespace-normal break-words px-1 py-1 text-center text-xs leading-tight" onClick={() => { setProblem(null); setRefunding(true); }}>Refund</button>
-                  {(open.refunds ?? []).length === 0 && <button className="btn-danger min-h-11 w-full min-w-0 whitespace-normal break-words px-1 py-1 text-center text-xs leading-tight" onClick={() => setVoiding(true)}>Cancel sale…</button>}
+                  <button className="btn-secondary btn-caution w-full min-w-0 whitespace-normal break-words text-center" onClick={() => { setProblem(null); setRefunding(true); }}>Refund</button>
+                  {(open.refunds ?? []).length === 0 && <button className="btn-danger w-full min-w-0 whitespace-normal break-words text-center" onClick={() => setVoiding(true)}>Cancel sale…</button>}
                 </>
               )}
             </div>

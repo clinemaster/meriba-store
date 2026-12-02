@@ -66,8 +66,8 @@ export function StockAlerts({ userId }: { userId: number }) {
       </ul>
       {more > 0 && <p className="mt-2 text-sm text-slate-600">and {more} more.</p>}
       <div className="mt-3 flex flex-wrap justify-end gap-2">
-        <button type="button" className="btn-secondary min-h-[2.5rem]" onClick={() => setAlerts([])}>Dismiss</button>
-        <Link href="/products?stock=ATTENTION" className="btn-primary min-h-[2.5rem]" onClick={() => setAlerts([])}>See the products</Link>
+        <button type="button" className="btn-secondary btn-cancel" onClick={() => setAlerts([])}>Dismiss</button>
+        <Link href="/products?stock=ATTENTION" className="btn-primary" onClick={() => setAlerts([])}>See the products</Link>
       </div>
     </section>
   );

@@ -120,10 +120,10 @@ export default function ExpensesPage() {
           <Field label="Amount (TZS)">{(p) => <input {...p} className="input" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />}</Field>
           <Field label="Date" hint="Leave empty for today.">{(p) => <input {...p} className="input" type="date" value={date} disabled={!!drawer} onChange={(e) => setDate(e.target.value)} />}</Field>
         </div>
-        <Field label="What was it for?" hint="For example: boda boda to collect crates from the depot.">
-          {(p) => <input {...p} className="input" maxLength={300} value={description} onChange={(e) => setDescription(e.target.value)} />}
-        </Field>
         <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="What was it for?" hint="For example: boda boda to collect crates from the depot.">
+            {(p) => <input {...p} className="input" maxLength={300} value={description} onChange={(e) => setDescription(e.target.value)} />}
+          </Field>
           <Field label="How was it paid?">
             {(p) => (
               <select {...p} className="input" value={methodId} onChange={(e) => { setMethodId(e.target.value); setDrawer(""); }}>

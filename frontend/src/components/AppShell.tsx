@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex">
         {menuOpen && <button type="button" aria-label="Close the menu" className="no-print fixed inset-0 z-20 bg-slate-900/50 lg:hidden" onClick={() => setMenuOpen(false)} />}
         <nav id="main-menu" aria-label="Main menu" style={{ top: headerHeight, height: `calc(100vh - ${headerHeight}px)` }}
-          className={`no-print fixed left-0 z-20 w-60 shrink-0 overflow-y-auto border-r border-primary-dark bg-primary py-2 shadow-xl [--focus:251_191_36]
+          className={`no-print fixed left-0 z-20 w-60 shrink-0 overflow-y-auto border-r border-white/5 bg-gradient-to-b from-slate-900 via-slate-900 to-teal-950 px-2.5 py-3 shadow-xl [--focus:251_191_36]
             lg:sticky lg:z-10 lg:block lg:shadow-none ${menuOpen ? "block" : "hidden"}`}>
           <SidebarNav role={user.role} pathname={pathname} />
         </nav>

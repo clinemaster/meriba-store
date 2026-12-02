@@ -55,7 +55,9 @@ export function ShareReceipt({ sale, shop, compact = false }: { sale: Sale; shop
   }
 
   const button = (
-    <button aria-label="Share receipt" type="button" className={`btn-secondary ${compact ? "min-h-11 w-full min-w-0 whitespace-normal break-words px-1 py-1 text-center text-xs leading-tight" : ""}`} onClick={share}>Share </button>
+    <button aria-label="Share receipt" type="button" className={`btn-share gap-1 ${compact ? "w-full min-w-0 px-1" : ""}`} onClick={share}>
+      <span aria-hidden>📤</span>Share
+    </button>
   );
   const notice = message && <Alert kind={message.kind}>{message.text}</Alert>;
 

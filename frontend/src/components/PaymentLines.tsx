@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { formatTZS } from "@/lib/money";
-import { activeProviders, iconFor, paymentLabel, type Allocation } from "@/lib/payments";
+import { activeProviders, categoryTone, iconFor, paymentLabel, providerTone, type Allocation } from "@/lib/payments";
 import type { PaymentMethod } from "@/lib/types";
 
 /** Shown as buttons up to this many providers; beyond it a search box appears above them. */
@@ -55,8 +55,9 @@ function PaymentLine({ line, methods, split, totalCents, position, onChange, onR
         {methods.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={line.methodId === m.id}
             onClick={() => onChange({ methodId: m.id, providerId: null, reference: m.id === line.methodId ? line.reference : "" })}
-            className={`btn min-h-[3.5rem] border-2 px-2 ${line.methodId === m.id ? "border-brand-700 bg-brand-600 text-white" : "border-slate-300 bg-white"}`}>
-            <span aria-hidden className="mr-1">{line.methodId === m.id ? "✔" : iconFor(m.icon)}</span>{m.name}
+            className={`btn min-h-[4rem] flex-col justify-center gap-0.5 border-2 px-2 text-center ${categoryTone(m, line.methodId === m.id)}`}>
+            <span aria-hidden className="text-xl leading-none">{line.methodId === m.id ? "✔" : iconFor(m.icon)}</span>
+            <span className="w-full text-center">{m.name}</span>
           </button>
         ))}
       </div>
@@ -71,7 +72,7 @@ function PaymentLine({ line, methods, split, totalCents, position, onChange, onR
           <div role="radiogroup" aria-labelledby={`${id}-providers`} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {shown.map((p) => (
               <button key={p.id} type="button" role="radio" aria-checked={line.providerId === p.id} onClick={() => onChange({ providerId: p.id })}
-                className={`btn min-h-[3rem] border-2 px-2 ${line.providerId === p.id ? "border-brand-700 bg-brand-600 text-white" : "border-slate-300 bg-white"}`}>
+                className={`btn min-h-[3rem] justify-center border-2 px-2 text-center ${providerTone(p.name, line.providerId === p.id)}`}>
                 {line.providerId === p.id ? "✔ " : ""}{p.name}
               </button>
             ))}

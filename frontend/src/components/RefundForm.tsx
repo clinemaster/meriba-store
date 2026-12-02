@@ -107,7 +107,7 @@ export function RefundForm({ sale, current, onDone, onCancel }: {
           {active.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={methodId === m.id} onClick={() => { setMethodId(m.id); setProviderId(null); }}
               className={`btn border-2 ${methodId === m.id ? "border-brand-700 bg-brand-600 text-white" : "border-slate-300 bg-white"}`}>
-              <span aria-hidden className="mr-1">{methodId === m.id ? "✔" : iconFor(m.icon)}</span>{m.name}
+              <span aria-hidden className="mr-1.5 text-2xl align-middle">{methodId === m.id ? "✔" : iconFor(m.icon)}</span>{m.name}
             </button>
           ))}
         </div>
@@ -142,7 +142,7 @@ export function RefundForm({ sale, current, onDone, onCancel }: {
       {problem && <Alert kind="error">{problem}</Alert>}
       <div className="flex gap-3">
         <button className="btn-danger" disabled={busy || asking || totalCents === 0} onClick={askToRefund}>{busy ? "Saving…" : `Refund ${formatTZS(totalCents, true)}`}</button>
-        <button className="btn-secondary" disabled={busy} onClick={onCancel}>Go back</button>
+        <button className="btn-secondary btn-cancel" disabled={busy} onClick={onCancel}>Go back</button>
       </div>
       {confirmation}
     </div>

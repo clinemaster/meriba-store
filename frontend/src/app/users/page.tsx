@@ -136,7 +136,7 @@ export default function UsersPage() {
             )}
             <div className="flex gap-3 pt-2">
               <button className="btn-primary" disabled={busy || asking}>{busy ? "Saving…" : "Save"}</button>
-              <button type="button" className="btn-secondary" onClick={() => setMode(null)}>Cancel</button>
+              <button type="button" className="btn-secondary btn-cancel" onClick={() => setMode(null)}>Cancel</button>
             </div>
           </form>
         </Modal>

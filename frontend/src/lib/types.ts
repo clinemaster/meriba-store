@@ -55,7 +55,7 @@ export type PaymentMethod = {
 export type Sale = {
   id: number; receipt_number: string; status: "COMPLETED" | "VOIDED"; status_label: string; business_date: string;
   created_at: string; cashier_name: string; subtotal: string; total: string; amount_tendered: string; change_due: string;
-  items: { id: number; product_name: string; unit_name: string; quantity: string; unit_price: string; line_total: string; refunded_quantity?: string }[];
+  items: { id: number; product?: number; product_name: string; unit_name: string; quantity: string; unit_price: string; line_total: string; refunded_quantity?: string }[];
   payments: { id: number; method_name: string; is_cash: boolean; amount: string; tendered: string; reference: string; status: string; provider_name?: string; method_icon?: string }[];
   void_reason: string; voided_by_name: string; already_saved?: boolean; refunded_total?: string;
   refunds?: { id: number; business_date: string; total: string; method_name: string; provider_name?: string; reason: string; created_by_name: string }[];

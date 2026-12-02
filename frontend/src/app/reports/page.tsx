@@ -128,9 +128,9 @@ export default function ReportsPage() {
           {report.data && report.data.rows.length > 0 && (
             <div className="no-print ml-auto flex flex-wrap items-center justify-end gap-2">
               <ColumnPicker visibility={cols} />
-              <a className="btn-secondary" href={`/api/v1/reports/${key}/${query}${query ? "&" : "?"}download=xlsx`}>Download Excel</a>
-              <a className="btn-secondary" href={`/api/v1/reports/${key}/${query}${query ? "&" : "?"}download=csv`}>Download CSV</a>
-              <button type="button" className="btn-secondary" onClick={() => window.print()} title="Choose “Save as PDF” as the printer">Print / Save as PDF</button>
+              <a className="btn-secondary btn-download" href={`/api/v1/reports/${key}/${query}${query ? "&" : "?"}download=xlsx`}>Download Excel</a>
+              <a className="btn-secondary btn-download" href={`/api/v1/reports/${key}/${query}${query ? "&" : "?"}download=csv`}>Download CSV</a>
+              <button type="button" className="btn-secondary btn-print" onClick={() => window.print()} title="Choose “Save as PDF” as the printer">Print / Save as PDF</button>
             </div>
           )}
         </div>

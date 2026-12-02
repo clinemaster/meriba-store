@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Alert, ConfirmToast, Field, Modal, PageTitle, Spinner, StatusBadge, StockBadge, useConfirm } from "@/components/ui";
 import { ColumnPicker } from "@/components/ColumnPicker";
+import { MoreFilters } from "@/components/MoreFilters";
 import { ActionButton, DataTable, ExportLinks, Pagination, TableToolbar } from "@/components/DataTable";
 import { useBackState } from "@/lib/backNav";
 import { formatAmount as plain, type TableColumn } from "@/lib/table";
@@ -132,13 +133,13 @@ function Details({ id, from, to, isOwner, onClose, onChanged }: { id: number; fr
                       <td>{!u.is_active ? <StatusBadge status="OFF" label="Switched off" /> : u.is_verified ? <StatusBadge status="APPROVED" label="Verified" /> : <StatusBadge status="PENDING" label="Waiting for the Owner to verify" />}</td>
                       <td className="space-x-2 whitespace-nowrap text-right">
                         {isOwner && !u.is_verified && u.is_active && (
-                          <button className="btn-primary min-h-[2.5rem]" disabled={busy || asking}
+                          <button className="btn-primary" disabled={busy || asking}
                             onClick={() => confirm({
                               message: `Confirm that one ${u.name.toLowerCase()} of ${p.name} holds exactly ${formatQty(u.factor)} ${unit.toLowerCase()}(s)? Selling one ${u.name.toLowerCase()} will take that many out of stock.`,
                               yes: "Yes, verify", run: () => run(() => api(`/products/${p.id}/units/${u.id}/verify/`, { method: "POST" })),
                             })}>Verify</button>
                         )}
-                        <button className="btn-secondary min-h-[2.5rem]" disabled={busy || asking}
+                        <button className="btn-secondary" disabled={busy || asking}
                           onClick={() => confirm({
                             message: `Change how many ${unit.toLowerCase()}s are in one ${u.name.toLowerCase()}? Past sales keep the figure they were sold with. The new figure must be verified by the Owner before it can be sold.`,
                             yes: "Yes, change it", input: { label: `${unit}s in one ${u.name.toLowerCase()}`, initial: String(Number(u.factor)), numeric: true },
@@ -168,7 +169,7 @@ function Details({ id, from, to, isOwner, onClose, onChanged }: { id: number; fr
                 </select>
                 <input aria-label={`How many ${unit.toLowerCase()}s it holds`} className="input" inputMode="numeric" placeholder={`Holds how many ${unit.toLowerCase()}s?`} value={pack.factor} onChange={(e) => setPack({ ...pack, factor: e.target.value.replace(/\D/g, "") })} />
                 <input aria-label="Selling price of the package" className="input" inputMode="numeric" placeholder="Selling price (TZS)" value={pack.price} onChange={(e) => setPack({ ...pack, price: e.target.value })} />
-                <button className="btn-secondary" disabled={busy || asking}>Add package</button>
+                <button className="btn-secondary btn-add" disabled={busy || asking}>Add package</button>
               </form>
             )}
             {problem && <div className="mt-2"><Alert kind="error">{problem}</Alert></div>}
@@ -208,7 +209,7 @@ function Details({ id, from, to, isOwner, onClose, onChanged }: { id: number; fr
               <ul className="ml-5 list-disc text-sm">{d.changes.map((c, i) => <li key={i}>{formatDate(c.when)} · {c.by} · {c.what}</li>)}</ul>
             </section>
           )}
-          <button className="btn-secondary" onClick={onClose}>Close</button>
+          <button className="btn-secondary btn-cancel" onClick={onClose}>Close</button>
         </div>
       )}
     </Modal>
@@ -340,6 +341,7 @@ export default function ProductsPage() {
 
       <div className="card mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
         <div className="lg:col-span-2"><Field label="Search">{(p) => <input {...p} className="input" placeholder="Name or code" value={search} onChange={(e) => setSearch(e.target.value)} />}</Field></div>
+        <MoreFilters active={[soldBy, show, stockLevel, from, to].filter(Boolean).length}>
         <Field label="Unit">{(p) => (
           <select {...p} className="input" value={soldBy} onChange={(e) => { setSoldBy(e.target.value); setPage(1); }}>
             <option value="">All units</option>{(data?.sold_by_options ?? UNITS).map((u) => <option key={u}>{u}</option>)}
@@ -355,6 +357,7 @@ export default function ProductsPage() {
           </select>)}</Field>
         <Field label="From" hint="Empty = the current business day">{(p) => <input {...p} type="date" className="input" max={todayText()} value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} />}</Field>
         <Field label="To">{(p) => <input {...p} type="date" className="input" max={todayText()} value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />}</Field>
+        </MoreFilters>
       </div>
       {badDates && <Alert kind="error">Choose a “From” date that is on or before the “To” date.</Alert>}
       {problem && !editing && <div className="mb-3"><Alert kind="error">{problem}</Alert></div>}
@@ -369,7 +372,7 @@ export default function ProductsPage() {
           )}
 
         </TableToolbar>
-        <DataTable label="Products" columns={COLUMNS} visibility={cols} rows={rows} rowKey={(r) => r.id}
+        <DataTable label="Products" serialOffset={((data?.page ?? 1) - 1) * 25} columns={COLUMNS} visibility={cols} rows={rows} rowKey={(r) => r.id}
           loading={list.loading && !data} error={list.error}
           empty={query || soldBy || show || stockLevel ? "No product matches your search and filters." : "No products yet. Press “Add Product” to create the first one."}
           sort={{ ordering, onSort: sortBy }}
@@ -430,7 +433,7 @@ export default function ProductsPage() {
             <p className="text-sm text-slate-600">To also sell this product in another package (for example a crate of 12 bottles), save it, then open <strong>Details</strong>.</p>
             <div className="flex gap-3 pt-2">
               <button className="btn-primary" disabled={busy}>{busy ? "Saving…" : "Save Product"}</button>
-              <button type="button" className="btn-secondary" onClick={() => setEditing(null)}>Cancel</button>
+              <button type="button" className="btn-secondary btn-cancel" onClick={() => setEditing(null)}>Cancel</button>
             </div>
           </form>
           {confirmations.length > 0 && (

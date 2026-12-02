@@ -16,11 +16,13 @@ const CASHIER: Topic[] = [
   { title: "Record a sale on the Daily Sheet", link: { href: "/sheet", label: "Daily Sheet" }, steps: [
     "Press Daily Sheet. It is the same sheet as in Excel, one row for each product.",
     "Find the product. You can type part of its name in the “Find a product” box.",
-    "Type the quantity sold in the “Add to Sales” box on that row and press Save.",
-    "Check the Total to pay.",
+    "Type the quantity sold in the “Add to Sales” box on that row and press Add.",
+    "Do the same for every other product the customer is buying.",
+    "In Current sale at the bottom of the screen, change quantities, choose a crate or other package, or Remove a product.",
+    "Check the Total and press Take payment.",
     "Choose how the customer pays. For cash, type the money they handed you and the screen shows the change.",
     "Press Save sale and wait for the “Sale saved” message.",
-    "Press Print Receipt if the customer wants one, then Back to the sheet. The Sales and Closing stock columns have changed.",
+    "Press Print Receipt if the customer wants one, then Back to the sheet. All the products are on one receipt, and the Sales and Closing stock columns have changed.",
   ] },
   { title: "If the screen says it could not reach the shop system", steps: [
     "Nothing is lost. Your sale is still on the screen.",

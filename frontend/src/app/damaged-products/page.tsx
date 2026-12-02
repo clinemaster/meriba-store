@@ -304,6 +304,7 @@ export default function DamagedProductsPage() {
         </TableToolbar>
         <DataTable
           label="Damaged products register"
+          serialOffset={(page - 1) * 25}
           columns={COLUMNS}
           visibility={cols}
           rows={register.data?.results}

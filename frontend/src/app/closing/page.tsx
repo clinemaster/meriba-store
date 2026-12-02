@@ -101,7 +101,7 @@ export default function ClosingPage() {
       <PageTitle
         title="Daily Closing"
         help="Review each cashier's closing, check non-cash payments against the phone or bank records, and see the cumulative sales balance day by day."
-        action={dayDate ? <Link href={`/payments?date_from=${dayDate}&date_to=${dayDate}`} className="btn-secondary btn-compact">Open Payments</Link> : undefined}
+        action={dayDate ? <Link href={`/payments?date_from=${dayDate}&date_to=${dayDate}`} className="btn-secondary btn-compact btn-view">Open Payments</Link> : undefined}
       />
 
       {current.data?.day && figures && (
@@ -286,7 +286,7 @@ export default function ClosingPage() {
               })}>
               {busy ? "Saving…" : "Approve this shift"}
             </button>
-            <button className="btn-secondary btn-compact" onClick={() => setReview(null)}>Cancel</button>
+            <button className="btn-secondary btn-compact btn-cancel" onClick={() => setReview(null)}>Cancel</button>
           </div>
         </Modal>
       )}
@@ -340,7 +340,7 @@ export default function ClosingPage() {
               })}>
               {busy ? "Saving…" : "Record this correction"}
             </button>
-            <button className="btn-secondary btn-compact" onClick={() => setCorrecting(null)}>Cancel</button>
+            <button className="btn-secondary btn-compact btn-cancel" onClick={() => setCorrecting(null)}>Cancel</button>
           </div>
         </Modal>
       )}
@@ -365,7 +365,7 @@ export default function ClosingPage() {
               })}>
               {busy ? "Closing…" : "Close this shift"}
             </button>
-            <button className="btn-secondary btn-compact" onClick={() => setClosing(null)}>Cancel</button>
+            <button className="btn-secondary btn-compact btn-cancel" onClick={() => setClosing(null)}>Cancel</button>
           </div>
         </Modal>
       )}
@@ -393,7 +393,7 @@ export default function ClosingPage() {
               })}>
               {busy ? "Saving…" : "Change float"}
             </button>
-            <button className="btn-secondary btn-compact" onClick={() => setFloatFor(null)}>Cancel</button>
+            <button className="btn-secondary btn-compact btn-cancel" onClick={() => setFloatFor(null)}>Cancel</button>
           </div>
         </Modal>
       )}
@@ -422,7 +422,7 @@ export default function ClosingPage() {
               })}>
               {busy ? "Saving…" : "Change opening balance"}
             </button>
-            <button className="btn-secondary btn-compact" onClick={() => setEditingOpening(false)}>Cancel</button>
+            <button className="btn-secondary btn-compact btn-cancel" onClick={() => setEditingOpening(false)}>Cancel</button>
           </div>
         </Modal>
       )}

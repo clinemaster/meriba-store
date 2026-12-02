@@ -135,7 +135,7 @@ function Overview({ board, reload, isOwner }: { board: Dashboard; reload: () => 
             <p><strong>Dates with no sheet:</strong> {board.missing_dates.map((d) => formatDate(d)).join(", ")}. Nothing has been filled in for them.</p>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <a className="btn-secondary" href="/api/v1/history/exception-report/">Download the exception report (CSV)</a>
+            <a className="btn-secondary btn-download" href="/api/v1/history/exception-report/">Download the exception report (CSV)</a>
             {board.acceptance && <span className="text-sm text-slate-600">Last accepted by {board.acceptance.by} on {formatDate(board.acceptance.at)}{board.acceptance.still_valid ? "" : " (no longer current: something changed afterwards)"}</span>}
           </div>
           {isOwner && board.can_be_accepted && (
@@ -172,7 +172,7 @@ function Overview({ board, reload, isOwner }: { board: Dashboard; reload: () => 
         {preview && s && (
           <div className="space-y-4 border-t border-slate-200 pt-4">
             <Alert kind="info">{preview.statement}</Alert>
-            <button className="btn-secondary" disabled={busy} onClick={downloadPreviewReport}>Download this preview as an exception report (CSV)</button>
+            <button className="btn-secondary btn-download" disabled={busy} onClick={downloadPreviewReport}>Download this preview as an exception report (CSV)</button>
             {s.already_imported_file && <Alert kind="warning">This exact file has been imported before. Importing it again will add nothing.</Alert>}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Stat label="Sheets read" value={`${s.worksheets_read} of ${s.worksheets}`} note={`${formatDate(s.date_from)} to ${formatDate(s.date_to)}`} />
@@ -284,7 +284,7 @@ function Exceptions({ isOwner, onChange }: { isOwner: boolean; onChange: () => v
                 <td className="num">{item.records_affected}</td>
                 <td><StatusBadge status={item.status === "PENDING_REVIEW" ? "PENDING" : item.status} label={item.status_label} /></td>
                 <td>{item.resolution_label}{item.decided_by_name && <span className="block text-sm text-slate-600">{item.decided_by_name}</span>}</td>
-                <td className="text-right"><button className="btn-secondary min-h-[2.5rem]" onClick={() => show(item)}>{item.status === "PENDING_REVIEW" ? "Review" : "View"}</button></td>
+                <td className="text-right"><button className="btn-secondary" onClick={() => show(item)}>{item.status === "PENDING_REVIEW" ? "Review" : "View"}</button></td>
               </tr>
             ))}
           </tbody>
@@ -445,7 +445,7 @@ function Mapping({ isOwner, onChange }: { isOwner: boolean; onChange: () => void
                 <td>{[...sp.flags.map((f) => FLAG_LABEL[f] ?? f), ...sp.open_exceptions.map((e) => `Open: ${e.title}`)].join("; ") || "—"}</td>
                 <td><StatusBadge status={sp.review_status === "PENDING_REVIEW" ? "PENDING" : sp.review_status} label={sp.status_label} />
                   {sp.product_name && <span className="block text-sm">→ {sp.product_name}{sp.product_is_active === false ? " (not on sale)" : ""}</span>}</td>
-                <td className="text-right">{isOwner && <button className="btn-secondary min-h-[2.5rem]" onClick={() => show(sp)}>Decide</button>}</td>
+                <td className="text-right">{isOwner && <button className="btn-secondary btn-caution" onClick={() => show(sp)}>Decide</button>}</td>
               </tr>
             ))}
           </tbody>
@@ -484,7 +484,7 @@ function Mapping({ isOwner, onChange }: { isOwner: boolean; onChange: () => void
           {problem && <div className="mt-3"><Alert kind="error">{problem}</Alert></div>}
           <div className="mt-4 flex flex-wrap gap-3">
             <button className="btn-primary" disabled={busy} onClick={() => decide(true)}>{busy ? "Saving…" : "Approve this mapping"}</button>
-            <button className="btn-secondary" disabled={busy} onClick={() => decide(false)}>Do not map (keep history only)</button>
+            <button className="btn-secondary btn-cancel" disabled={busy} onClick={() => decide(false)}>Do not map (keep history only)</button>
           </div>
         </Modal>
       )}
@@ -557,9 +557,9 @@ function UnlabelledRows({ onChange }: { onChange: () => void }) {
               <input aria-label={`Reason for row ${rowNumber}`} className="input" placeholder="Reason (needed to exclude or to change a decision)" value={reason[rowNumber] ?? ""} onChange={(e) => setReason({ ...reason, [rowNumber]: e.target.value })} />
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button className="btn-primary min-h-[2.5rem]" disabled={busy || !(label[rowNumber] ?? "").trim()} onClick={() => decide(rowNumber, rows, "CLASSIFY")}>Classify</button>
-              <button className="btn-secondary min-h-[2.5rem]" disabled={busy} onClick={() => decide(rowNumber, rows, "EXCLUDE")}>Exclude</button>
-              <button className="btn-secondary min-h-[2.5rem]" disabled={busy} onClick={() => decide(rowNumber, rows, "FLAG")}>Flag for investigation</button>
+              <button className="btn-primary" disabled={busy || !(label[rowNumber] ?? "").trim()} onClick={() => decide(rowNumber, rows, "CLASSIFY")}>Classify</button>
+              <button className="btn-secondary btn-delete" disabled={busy} onClick={() => decide(rowNumber, rows, "EXCLUDE")}>Exclude</button>
+              <button className="btn-secondary btn-caution" disabled={busy} onClick={() => decide(rowNumber, rows, "FLAG")}>Flag for investigation</button>
             </div>
           </section>
         );
@@ -602,8 +602,8 @@ function Records() {
       )}
       {pages > 1 && (
         <div className="mt-3 flex items-center justify-end gap-3">
-          <button className="btn-secondary min-h-[2.5rem]" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span>
-          <button className="btn-secondary min-h-[2.5rem]" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+          <button className="btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span>
+          <button className="btn-secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
         </div>
       )}
     </div>

@@ -72,7 +72,7 @@ export default function StartDayPage() {
           note="The running total of all sales up to the last closed day. This is not cash in the drawer."
         />
         {canEditOpening && !editOpening && (
-          <button type="button" className="btn-secondary min-h-[2.5rem]" onClick={() => { setEditOpening(true); setNewOpening(String(Math.round(toCents(opening ?? "0") / 100))); }}>
+          <button type="button" className="btn-secondary" onClick={() => { setEditOpening(true); setNewOpening(String(Math.round(toCents(opening ?? "0") / 100))); }}>
             Change the opening balance…
           </button>
         )}
@@ -89,7 +89,7 @@ export default function StartDayPage() {
                 {(p) => <textarea {...p} className="input" rows={2} value={openingReason} onChange={(e) => setOpeningReason(e.target.value)} />}
               </Field>
             )}
-            <button type="button" className="btn-secondary min-h-[2.5rem]" onClick={() => { setEditOpening(false); setOpeningReason(""); }}>
+            <button type="button" className="btn-secondary btn-cancel" onClick={() => { setEditOpening(false); setOpeningReason(""); }}>
               Keep the carried balance
             </button>
           </div>
@@ -112,7 +112,7 @@ export default function StartDayPage() {
             })}>
             {busy ? "Starting…" : `Start Day with ${formatTZS(floatCents, true)} float`}
           </button>
-          <Link href="/" className="btn-secondary">Cancel</Link>
+          <Link href="/" className="btn-secondary btn-cancel">Cancel</Link>
         </div>
       </div>
       {confirmation}

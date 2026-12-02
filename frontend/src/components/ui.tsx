@@ -29,7 +29,7 @@ export function Alert({ kind = "info", children }: { kind?: keyof typeof ALERT; 
   const style = ALERT[kind];
   return (
     <div role={kind === "error" ? "alert" : "status"} className={`flex gap-3 rounded-lg border border-l-4 px-4 py-3 ${style.box}`}>
-      <span aria-hidden className="font-bold">{style.icon}</span>
+      <span aria-hidden className="text-xl font-bold leading-6">{style.icon}</span>
       <div>
         <span className="font-semibold">{style.word}: </span>
         {children}
@@ -122,13 +122,13 @@ export function Modal({
   const moved = offset.x !== 0 || offset.y !== 0;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/25 p-4 no-print-backdrop">
+    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/25 p-2 no-print-backdrop sm:p-4">
       <div
         ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
         style={moved ? { transform: `translate(${offset.x}px, ${offset.y}px)` } : undefined}
-        className={`mt-10 w-full rounded-xl bg-white p-6 shadow-2xl ring-1 ring-slate-900/10 print:!transform-none ${wide ? "max-w-2xl" : "max-w-lg"}`}
+        className={`mt-2 w-full rounded-xl bg-white p-4 shadow-2xl sm:mt-10 sm:p-6 ring-1 ring-slate-900/10 print:!transform-none ${wide ? "max-w-2xl" : "max-w-lg"}`}
       >
-        <div className="no-print -mx-6 -mt-6 mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-t-xl border-b border-slate-200 bg-slate-50 px-6 py-3 sm:cursor-move sm:select-none sm:touch-none"
+        <div className="no-print -mx-4 -mt-4 mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-t-xl border-b border-slate-200 bg-slate-50 px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6 sm:cursor-move sm:select-none sm:touch-none"
           role="group" tabIndex={0} aria-label={`${title}. To move this window, drag here or use the arrow keys.`}
           onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={moveByKey}>
           <h2 className="text-xl font-bold">{title}</h2>
@@ -198,7 +198,7 @@ export function StatusBadge({ status, label }: { status: string; label: string }
   const badge = BADGE[statusKind(status)];
   return (
     <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[12px] font-semibold ${badge.tone}`}>
-      <span aria-hidden>{badge.icon}</span>{label}
+      <span aria-hidden className="text-base leading-none">{badge.icon}</span>{label}
     </span>
   );
 }
@@ -243,7 +243,7 @@ export function ConfirmToast({ message, yes, no = "No, go back", busy = false, r
       <p id="confirm-toast-message" className="font-semibold text-ink">{message}</p>
       {children && <div className="mt-3">{children}</div>}
       <div className="mt-3 flex flex-wrap justify-end gap-2">
-        <button type="button" className="btn-secondary min-h-[2.5rem]" disabled={busy} onClick={onNo}>{no}</button>
+        <button type="button" className="btn-secondary btn-cancel" disabled={busy} onClick={onNo}>{no}</button>
         <button type="button" ref={yesButton} className={`${danger ? "btn-danger" : "btn-primary"} min-h-[2.5rem]`} disabled={busy || !ready} onClick={onYes}>{yes}</button>
       </div>
     </div>

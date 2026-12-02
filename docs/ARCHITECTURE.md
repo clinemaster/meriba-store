@@ -74,6 +74,10 @@ Sale total = sum of line totals. In practice TZS prices are whole shillings, so 
   unknown user and wrong password.
 - Sessions last 12 hours. Changing your password keeps you signed in but invalidates other sessions.
 - Production adds: HTTPS-only cookies, HSTS, SSL redirect (see DEPLOYMENT.md).
+- **Mobile first.** The base styles are for touch: 16px text, 44px controls, inputs that do not make a phone zoom. From 1024px
+  (`lg`, where the menu is always showing) the compact 14px desk sizes apply. Below 1024px the shared table (`DataTable`) draws
+  cards, the Daily Sheet draws a product list and the current sale is a compact bar (`useIsDesktop`); wide office tables
+  that are not shared (reports, audit, closing) still scroll sideways.
 - Headers: `X-Frame-Options: DENY`, `nosniff`, same-origin referrer.
 - Cashier responses never contain purchase cost; cashiers can only reach their own sales and shifts (other
   records answer "not found").

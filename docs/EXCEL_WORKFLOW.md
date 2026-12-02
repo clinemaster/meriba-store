@@ -114,10 +114,13 @@ Sales × Sales price.
 The Daily Sheet is the primary and only sales-entry screen. The separate New Sale screen has been removed; its old
 address opens the Daily Sheet. The cashier types sales on today's sheet at any time during the day:
 
-1. each line has an "Add to Sales" box. The quantity typed is **added** to the day's Sales for that product;
-2. a window asks how it was paid: cash (with the change to give), mobile money, bank, or more than one of them. If
-   the product has a verified package (a crate of 12), it can be sold as a package at the package's own price;
-3. the sale is saved in the database as a transaction with a receipt number, which can be printed;
+1. each line has an "Add to Sales" box. The quantity typed goes into the **current sale**, shown at the bottom of
+   the screen, where products can be added, changed or removed. If a product has a verified package (a crate of 12),
+   the line can be sold as a package at the package's own price;
+2. **Take payment** asks once how the whole sale was paid: cash (with the change to give), mobile money, bank, or
+   more than one of them;
+3. the sale is saved in the database as one transaction with one receipt number, which can be printed, and each
+   quantity is **added** to the day's Sales for its product;
 4. the sheet works out Total stock, Closing stock, Total Sales, Profit and Stock with the workbook's formulas.
 
 What is kept from before: stock checks (a quantity larger than the stock left is refused), one save per entry even
@@ -127,7 +130,8 @@ closing, and the audit history.
 Differences from Excel, on purpose:
 
 - a quantity already saved is not typed over. A mistake is cancelled or refunded in Today's Sales, with a reason;
-- one entry is one product. A customer buying three products is three entries and three receipts;
+- quantities reach the sheet when the sale is saved. A customer buying three products is one sale and one receipt
+  (changed 1 Dec 2026; before that each product was saved as a sale of its own);
 - the cashier's sheet shows today only, without Purchase price, Profit and T.Purchases (the server does not send them).
 
 ## Profit (decided 13 Oct 2026)

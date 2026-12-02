@@ -51,7 +51,7 @@ export function ColumnPicker({ visibility, className = "" }: { visibility: Colum
             })}
           </ul>
           <div className="mt-3 flex flex-wrap justify-end gap-2">
-            <button type="button" className="btn-sm" disabled={visibility.isDefault} onClick={visibility.reset}>Restore default</button>
+            <button type="button" className="btn-sm btn-cancel" disabled={visibility.isDefault} onClick={visibility.reset}>Restore default</button>
             <button type="button" className="btn-sm" disabled={visibility.allShown} onClick={visibility.showAll}>Show all columns</button>
           </div>
         </div>

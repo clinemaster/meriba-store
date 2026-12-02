@@ -123,7 +123,7 @@ export default function PaymentTransactionsPage() {
           <input className="input" type="search" placeholder="Receipt, reference or provider" value={searchBox} onChange={(e) => setSearchBox(e.target.value)} /></label>
         <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-4">
           {periodPresets(current.data?.today ?? q.from).slice(0, 4).map((p) => (
-            <button key={p.key} type="button" className="btn-secondary min-h-[2.5rem]" aria-pressed={q.from === p.from && q.to === p.to}
+            <button key={p.key} type="button" className="btn-secondary" aria-pressed={q.from === p.from && q.to === p.to}
               onClick={() => set({ from: p.from, to: p.to })}>{p.label}</button>
           ))}
         </div>
@@ -143,8 +143,8 @@ export default function PaymentTransactionsPage() {
           {data && data.count > 0 && (
             <div className="no-print flex flex-wrap items-center gap-2">
               <ColumnPicker visibility={cols} />
-              <a className="btn-secondary" href={download("xlsx")}>Download Excel</a>
-              <a className="btn-secondary" href={download("csv")}>Download CSV</a>
+              <a className="btn-secondary btn-download" href={download("xlsx")}>Download Excel</a>
+              <a className="btn-secondary btn-download" href={download("csv")}>Download CSV</a>
             </div>
           )}
         </div>
@@ -184,7 +184,7 @@ export default function PaymentTransactionsPage() {
                     {office && (
                       <td className="no-print text-right">
                         {r.kind === "payment" && r.status_code !== "REVERSED" && (r.needs_provider || (methods.data ?? []).find((m) => m.id === r.category_id)?.requires_provider) && (
-                          <button type="button" className="btn-secondary min-h-[2.25rem] text-sm" onClick={() => setFixing(r)}>
+                          <button type="button" className="btn-secondary" onClick={() => setFixing(r)}>
                             {r.needs_provider ? "Record provider…" : "Correct provider…"}
                           </button>
                         )}
@@ -202,9 +202,9 @@ export default function PaymentTransactionsPage() {
             </table>
             {data.pages > 1 && (
               <nav className="no-print mt-4 flex flex-wrap items-center gap-3" aria-label="Pages">
-                <button className="btn-secondary min-h-[2.5rem]" disabled={data.page <= 1} onClick={() => setQ({ ...q, page: data.page - 1 })}>← Previous</button>
+                <button className="btn-secondary" disabled={data.page <= 1} onClick={() => setQ({ ...q, page: data.page - 1 })}>← Previous</button>
                 <span>Page {data.page} of {data.pages}</span>
-                <button className="btn-secondary min-h-[2.5rem]" disabled={data.page >= data.pages} onClick={() => setQ({ ...q, page: data.page + 1 })}>Next →</button>
+                <button className="btn-secondary" disabled={data.page >= data.pages} onClick={() => setQ({ ...q, page: data.page + 1 })}>Next →</button>
               </nav>
             )}
           </>
@@ -271,7 +271,7 @@ function ProviderCorrection({ payment, methods, onClose, onDone }: {
       {problem && <div className="mt-3"><Alert kind="error">{problem}</Alert></div>}
       <div className="mt-4 flex gap-3">
         <button className="btn-primary" disabled={busy || provider === null || reason.trim().length < 10} onClick={save}>{busy ? "Saving…" : "Save provider"}</button>
-        <button className="btn-secondary" onClick={onClose}>Cancel</button>
+        <button className="btn-secondary btn-cancel" onClick={onClose}>Cancel</button>
       </div>
     </Modal>
   );

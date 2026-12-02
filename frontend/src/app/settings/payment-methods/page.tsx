@@ -111,9 +111,9 @@ export default function PaymentMethodsPage() {
     if (!reorderable) return null;
     return (
       <span className="inline-flex gap-1">
-        <button type="button" className="btn-secondary min-h-[2.25rem] px-2" aria-label={`Move ${name} up`} disabled={busy || index === 0}
+        <button type="button" className="btn-secondary" aria-label={`Move ${name} up`} disabled={busy || index === 0}
           onClick={() => reorder(path, moved(ids, index, index - 1), label)}>↑</button>
-        <button type="button" className="btn-secondary min-h-[2.25rem] px-2" aria-label={`Move ${name} down`} disabled={busy || index === ids.length - 1}
+        <button type="button" className="btn-secondary" aria-label={`Move ${name} down`} disabled={busy || index === ids.length - 1}
           onClick={() => reorder(path, moved(ids, index, index + 1), label)}>↓</button>
       </span>
     );
@@ -126,7 +126,7 @@ export default function PaymentMethodsPage() {
         ? "Payment categories (Cash, Mobile Money, Bank, …) and their providers (M-PESA, NMB, …). Changes reach the cashiers' sale window the next time it opens. Anything already used in a payment is kept; switch it off instead."
         : "The payment categories and providers in use. Only the Owner can change them."}
         action={<div className="flex flex-wrap gap-2">
-          <button className="btn-secondary" onClick={() => setHistoryOpen(true)}>Change history</button>
+          <button className="btn-secondary btn-view" onClick={() => setHistoryOpen(true)}>Change history</button>
           {owner && <button className="btn-primary" onClick={() => setEditing({ ...EMPTY_CATEGORY })}>+ Add category</button>}
         </div>} />
       {saved && <Alert kind="success">{saved}</Alert>}
@@ -156,7 +156,7 @@ export default function PaymentMethodsPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                   {reorderable && <span aria-hidden className="mt-1 cursor-grab select-none text-slate-400" title="Drag to reorder">⠿</span>}
-                  <span aria-hidden className="text-3xl">{iconFor(m.icon)}</span>
+                  <span aria-hidden className="text-4xl">{iconFor(m.icon)}</span>
                   <div>
                     <h2 className="text-xl font-bold">{m.name} <span className="text-sm font-normal text-slate-500">({m.code})</span></h2>
                     {m.description && <p className="text-slate-700">{m.description}</p>}
@@ -173,11 +173,11 @@ export default function PaymentMethodsPage() {
                   <StatusBadge status={m.is_active ? "OPEN" : "OFF"} label={m.is_active ? "Switched on" : "Switched off"} />
                   <MoveButtons ids={categoryIds} index={index} path="payment-methods" label="payment categories" name={m.name} />
                   {owner && <>
-                    <button className="btn-secondary min-h-[2.25rem]" disabled={busy || asking} onClick={() => setEditing({
+                    <button className="btn-secondary" disabled={busy || asking} onClick={() => setEditing({
                       id: m.id, name: m.name, description: m.description ?? "", icon: m.icon ?? "other", is_cash: m.is_cash,
                       requires_provider: !!m.requires_provider, reference_label: m.reference_label })}>Edit</button>
-                    <button className="btn-secondary min-h-[2.25rem]" disabled={busy || asking} onClick={() => toggle("category", m)}>{m.is_active ? "Switch off" : "Switch on"}</button>
-                    {!m.in_use && <button className="btn-secondary min-h-[2.25rem] text-red-800" disabled={busy || asking} onClick={() => remove("category", m)}>Delete</button>}
+                    <button className="btn-secondary btn-caution" disabled={busy || asking} onClick={() => toggle("category", m)}>{m.is_active ? "Switch off" : "Switch on"}</button>
+                    {!m.in_use && <button className="btn-secondary btn-delete" disabled={busy || asking} onClick={() => remove("category", m)}>Delete</button>}
                   </>}
                 </div>
               </div>
@@ -186,7 +186,7 @@ export default function PaymentMethodsPage() {
                 <div className="mt-4 border-t border-slate-200 pt-3">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-bold">Providers <span className="font-normal text-slate-600">({onCount} switched on)</span></h3>
-                    {owner && <button className="btn-secondary min-h-[2.25rem]" onClick={() => setProviderForm({ category: m.id, name: "", description: "" })}>+ Add provider</button>}
+                    {owner && <button className="btn-secondary btn-add" onClick={() => setProviderForm({ category: m.id, name: "", description: "" })}>+ Add provider</button>}
                   </div>
                   {providers.length === 0 ? <p className="text-sm text-slate-600">No providers{needle ? " match the search" : " yet"}.</p> : (
                     <ol className="divide-y divide-slate-200 rounded-lg border border-slate-200">
@@ -206,9 +206,9 @@ export default function PaymentMethodsPage() {
                             <div className="flex flex-wrap items-center gap-2">
                               <MoveButtons ids={providerIds} index={at} path="payment-providers" label={`${m.name} providers`} name={p.name} />
                               {owner && <>
-                                <button className="btn-secondary min-h-[2.25rem]" disabled={busy || asking} onClick={() => setProviderForm({ id: p.id, category: m.id, name: p.name, description: p.description })}>Edit</button>
-                                <button className="btn-secondary min-h-[2.25rem]" disabled={busy || asking} onClick={() => toggle("provider", p)}>{p.is_active ? "Switch off" : "Switch on"}</button>
-                                {!p.in_use && <button className="btn-secondary min-h-[2.25rem] text-red-800" disabled={busy || asking} onClick={() => remove("provider", p)}>Delete</button>}
+                                <button className="btn-secondary btn-view" disabled={busy || asking} onClick={() => setProviderForm({ id: p.id, category: m.id, name: p.name, description: p.description })}>Edit</button>
+                                <button className="btn-secondary btn-caution" disabled={busy || asking} onClick={() => toggle("provider", p)}>{p.is_active ? "Switch off" : "Switch on"}</button>
+                                {!p.in_use && <button className="btn-secondary btn-delete" disabled={busy || asking} onClick={() => remove("provider", p)}>Delete</button>}
                               </>}
                             </div>
                           </li>
@@ -253,7 +253,7 @@ export default function PaymentMethodsPage() {
               `${providerForm.name.trim()} saved.`);
               if (ok) setProviderForm(null);
             }}>{busy ? "Saving…" : "Save provider"}</button>
-            <button className="btn-secondary" onClick={() => setProviderForm(null)}>Cancel</button>
+            <button className="btn-secondary btn-cancel" onClick={() => setProviderForm(null)}>Cancel</button>
           </div>
         </Modal>
       )}
@@ -306,7 +306,7 @@ function CategoryEditor({ form: initial, busy, problem, onClose, onSave }: {
       {problem && <div className="mt-3"><Alert kind="error">{problem}</Alert></div>}
       <div className="mt-4 flex gap-3">
         <button className="btn-primary" disabled={busy || form.name.trim().length < 2} onClick={() => onSave(form)}>{busy ? "Saving…" : "Save category"}</button>
-        <button className="btn-secondary" onClick={onClose}>Cancel</button>
+        <button className="btn-secondary btn-cancel" onClick={onClose}>Cancel</button>
       </div>
     </Modal>
   );
@@ -333,9 +333,9 @@ function ConfigHistory({ onClose }: { onClose: () => void }) {
           </ol>
           {pages > 1 && (
             <div className="mt-3 flex items-center gap-3">
-              <button className="btn-secondary min-h-[2.25rem]" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Newer</button>
+              <button className="btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Newer</button>
               <span>Page {page} of {pages}</span>
-              <button className="btn-secondary min-h-[2.25rem]" disabled={page >= pages} onClick={() => setPage(page + 1)}>Older →</button>
+              <button className="btn-secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>Older →</button>
             </div>
           )}
         </>

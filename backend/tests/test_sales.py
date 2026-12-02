@@ -42,6 +42,27 @@ def test_at02_multiple_products_deduct_only_their_own_quantities(till, shop, mak
     assert (stock_of(a), stock_of(b), stock_of(untouched)) == (8, 7, 10)
 
 
+def test_one_short_line_rejects_the_whole_multi_product_sale(till, shop, make_product):
+    plenty, short = make_product("A", "1000", 10), make_product("B", "2500", 1)
+    response = sell(till, [(plenty, 2), (short, 3)], [(shop.cash, 9500)])
+    assert response.status_code == 409 and response.data["code"] == "insufficient_stock"
+    assert (stock_of(plenty), stock_of(short)) == (10, 1)
+    assert Sale.objects.count() == 0 and SaleItem.objects.count() == 0 and Payment.objects.count() == 0
+
+
+def test_bottles_and_a_package_of_one_product_in_one_sale(till, shop, make_product):
+    product = make_product(price="1000", stock=30)
+    crate = ProductUnit.objects.create(product=product, name="Crate", factor=12, selling_price=11000, is_verified=True)
+    payload = sale_payload([(product, 3), (product, 2)], [(shop.cash, 25000)])
+    payload["items"][1]["unit"] = crate.pk
+    response = till.post("/api/v1/sales/", payload, format="json")
+    assert response.status_code == 201, response.data
+    assert [(i["unit_name"], i["line_total"]) for i in response.data["items"]] == [("Bottle", "3000.00"), ("Crate", "22000.00")]
+    assert response.data["total"] == "25000.00"
+    assert stock_of(product) == 3  # 30 - 3 - 2 x 12
+    assert InventoryMovement.objects.filter(movement_type="SALE").count() == 1  # one movement per product
+
+
 def test_at03_low_stock_status_after_sale(till, owner, shop, make_product):
     product = make_product(stock=8, reorder_point=Decimal("10"))
     assert sell(till, [(product, 1)], [(shop.cash, 4500)]).status_code == 201

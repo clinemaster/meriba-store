@@ -31,6 +31,8 @@ export type TableColumn<T> = ColumnDef & {
   help?: string;
   /** Extra classes for this column's cells, fixed or per row (e.g. strike-through on a cancelled amount). */
   className?: string | ((row: T) => string);
+  /** The heading of a row when the table is shown as cards on a phone. Defaults to the first essential text column. */
+  primary?: boolean;
   /** Widths in CSS units. Leave them out to let the content decide, which avoids empty space. */
   width?: string;
   minWidth?: string;

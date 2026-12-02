@@ -47,6 +47,12 @@ async function confirmYes(page: Page, yes: string, asks?: string | RegExp) {
   await expect(box).toBeHidden();
 }
 
+/** Add a quantity typed on the sheet to the current sale. */
+async function addToSale(page: Page, product: string, quantity: string) {
+  await page.getByLabel(new RegExp(`Quantity of ${product}.* sold`)).fill(quantity);
+  await page.getByRole("button", { name: new RegExp(`Add ${product}.* to the sale`) }).click();
+}
+
 function acceptDialogs(page: Page) {
   page.on("dialog", (dialog) => dialog.accept());
 }
@@ -86,7 +92,7 @@ test("owner sets up the shop and goes live", async ({ page }) => {
     await form.getByLabel("Purchase Price (TZS)").fill(p.cost);
     await form.getByRole("button", { name: "Save Product" }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
-    await expect(page.getByRole("cell", { name: new RegExp(p.name) })).toBeVisible();
+    await expect(page.getByRole("cell", { name: p.name, exact: true })).toBeVisible();
   }
   // the table shows the agreed columns, in the agreed order
   await expect(page.getByRole("columnheader")).toHaveText([
@@ -112,7 +118,7 @@ test("owner sets up the shop and goes live", async ({ page }) => {
   await page.getByRole("radio", { name: /^Cashier/ }).check();
   await page.getByLabel("First password").fill(CASHIER.first);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByRole("cell", { name: "Asha Juma" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Asha Juma", exact: true })).toBeVisible();
 
   // Physical count sheet, then the Owner's approval
   await (await menuLink(page, "Stock")).click();
@@ -186,8 +192,12 @@ test("cashier chooses a password, starts the day and sells", async ({ page }) =>
   const saved = page.getByRole("dialog", { name: "Sale saved" });
 
   // Sale 1: two bottles, cash with change
-  await page.getByLabel("Quantity of Konyagi ndogo 200ml sold").fill("2");
-  await page.getByRole("button", { name: "Save sale of Konyagi ndogo 200ml" }).click();
+  const cart = page.getByRole("region", { name: "Current sale" });
+  const takePayment = cart.getByRole("button", { name: /^Take payment/ });
+  await addToSale(page, "Konyagi ndogo", "2");
+  await page.reload(); // the sale being put together is not lost
+  await expect(cart.getByTestId("cart-total")).toHaveText("TZS 9,000");
+  await takePayment.click();
   await expect(entry.getByTestId("sale-total")).toHaveText("TZS 9,000");
   await entry.getByLabel("Cash received (TZS)").fill("10000");
   await expect(entry.getByText("Change to give back")).toBeVisible();
@@ -203,8 +213,8 @@ test("cashier chooses a password, starts the day and sells", async ({ page }) =>
   // Sale 2: one crate, part cash and part mobile money
   await page.getByLabel("Find a product on the sheet").fill("safari");
   await expect(konyagi).toHaveCount(0);
-  await page.getByLabel(/Quantity of Safari Kubwa.* sold/).fill("1");
-  await page.getByRole("button", { name: /Save sale of Safari Kubwa/ }).click();
+  await addToSale(page, "Safari Kubwa", "1");
+  await takePayment.click();
   await entry.getByRole("button", { name: "Customer is paying with more than one method" }).click();
   await entry.getByLabel("Cash received (TZS)").fill("6000");
   await expect(entry.getByText(/Still to pay: TZS 30,000/)).toBeVisible();
@@ -218,11 +228,29 @@ test("cashier chooses a password, starts the day and sells", async ({ page }) =>
   await saved.getByRole("button", { name: "Back to the sheet" }).click();
   await page.getByLabel("Find a product on the sheet").fill("");
 
-  // Sale 3: one bottle, exact cash (the Owner will cancel this one later)
-  await page.getByLabel("Quantity of Konyagi ndogo 200ml sold").fill("1");
-  await page.getByRole("button", { name: "Save sale of Konyagi ndogo 200ml" }).click();
+  // Sale 3: two products in one transaction, exact cash (the Owner will cancel this one later)
+  await addToSale(page, "Konyagi ndogo", "2");
+  await addToSale(page, "Safari Kubwa", "2");
+  await expect(cart.getByTestId("cart-total")).toHaveText("TZS 81,000");
+  await cart.getByRole("button", { name: /One less Konyagi/ }).click();
+  await cart.getByLabel(/Quantity of Safari Kubwa.* in this sale/).fill("1");
+  await expect(cart.getByTestId("cart-total")).toHaveText("TZS 40,500");
+  // an item added by mistake is taken out again
+  await cart.getByRole("button", { name: /Remove Safari Kubwa/ }).click();
+  await expect(cart.getByTestId("cart-total")).toHaveText("TZS 4,500");
+  await addToSale(page, "Safari Kubwa", "1");
+  await page.setViewportSize({ width: 390, height: 800 }); // on a phone every control of the sale stays on screen
+  await cart.scrollIntoViewIfNeeded();
+  await cart.getByRole("button", { name: "Show items" }).click();
+  await expect(cart.getByRole("button", { name: /Remove Safari Kubwa/ })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await takePayment.click();
+  await expect(entry.getByTestId("sale-total")).toHaveText("TZS 40,500");
   await entry.getByRole("button", { name: /^Save sale/ }).click();
   await expect(saved).toContainText(/MB-\d{8}-0003/);
+  await expect(saved).toContainText("Konyagi ndogo 200ml");
+  await expect(saved).toContainText("Safari Kubwa");
+  await expect(cart).toHaveCount(0);
   await saved.getByRole("button", { name: "Back to the sheet" }).click();
   await expect(konyagi.getByRole("cell").nth(4)).toHaveText("3");
 
@@ -230,8 +258,8 @@ test("cashier chooses a password, starts the day and sells", async ({ page }) =>
   await expect(page.getByRole("row").filter({ hasText: /MB-\d{8}-000/ })).toHaveCount(3);
   // a cashier can look at a receipt but cannot cancel or refund
   await page.getByRole("row").filter({ hasText: /-0003/ }).getByRole("button", { name: "View" }).click();
-  await expect(page.getByRole("dialog").getByRole("button", { name: "Print Receipt" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Cancel this sale|Refund items/ })).toHaveCount(0);
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Print", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Cancel sale…|Refund)$/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
 });
@@ -258,7 +286,7 @@ test("owner receives stock, refunds an item and records an expense during the da
   // Refund one bottle in cash: with two drawers open, the screen must ask which one
   await openScreen(page, "Today's Sales", "Sales");
   await page.getByRole("row").filter({ hasText: /-0001/ }).getByRole("button", { name: "View" }).click();
-  await page.getByRole("button", { name: "Refund items…" }).click();
+  await page.getByRole("button", { name: "Refund", exact: true }).click();
   await page.getByLabel("Quantity of Konyagi ndogo 200ml to refund").fill("1");
   await page.getByRole("radio", { name: "Cash" }).click();
   await page.getByLabel("Reason for the refund").fill("Bottle was leaking");
@@ -273,7 +301,7 @@ test("owner receives stock, refunds an item and records an expense during the da
 
   // Cancel (void) the third sale, with a reason
   await page.getByRole("row").filter({ hasText: /-0003/ }).getByRole("button", { name: "View" }).click();
-  await page.getByRole("button", { name: "Cancel this sale…" }).click();
+  await page.getByRole("button", { name: "Cancel sale…" }).click();
   await page.getByRole("button", { name: "Cancel this sale", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("alert").filter({ hasText: "reason" })).toBeVisible(); // not without a reason
   await page.getByLabel("Reason for cancelling").click();
@@ -409,9 +437,10 @@ test("cashier closes the day with the cash count", async ({ page }) => {
   await expect(konyagi.getByRole("cell").nth(5)).toHaveText(/^71\b/);
 
   // One more sale first: a whole crate of Konyagi, the package the Owner configured and verified (12 bottles)
-  await page.getByLabel("Quantity of Konyagi ndogo 200ml sold").fill("1");
-  await page.getByRole("button", { name: "Save sale of Konyagi ndogo 200ml" }).click();
-  await entry.getByLabel("Sold as").selectOption({ label: "Crate of 12 · TZS 50,000" });
+  const cart = page.getByRole("region", { name: "Current sale" });
+  await addToSale(page, "Konyagi ndogo", "1");
+  await cart.getByLabel(/Konyagi ndogo.* sold as/).selectOption({ label: "Crate of 12 · TZS 50,000" });
+  await cart.getByRole("button", { name: /^Take payment/ }).click();
   await expect(entry.getByTestId("sale-total")).toHaveText("TZS 50,000");
   await entry.getByRole("button", { name: /^Save sale/ }).click();
   await expect(saved).toContainText("1 Crate x 50,000");
@@ -420,9 +449,12 @@ test("cashier closes the day with the cash count", async ({ page }) => {
   await expect(konyagi.getByRole("cell").nth(4)).toHaveText("14");
   await expect(konyagi.getByRole("cell").nth(5)).toHaveText(/^59\b/);
 
-  // and one bottle paid by mobile money
-  await page.getByLabel("Quantity of Konyagi ndogo 200ml sold").fill("1");
-  await page.getByRole("button", { name: "Save sale of Konyagi ndogo 200ml" }).click();
+  // and one bottle paid by mobile money, sold from a phone: the product list, the sale and the payment all fit the screen
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.getByRole("list", { name: "Products" })).toBeVisible();
+  await expect(page.getByRole("table")).toHaveCount(0);
+  await addToSale(page, "Konyagi ndogo", "1");
+  await cart.getByRole("button", { name: /^Take payment/ }).click();
   await expect(entry.getByTestId("sale-total")).toHaveText("TZS 4,500");
   await entry.getByRole("radio", { name: /Mobile Money/ }).click();
   await expect(entry.getByRole("button", { name: /^Save sale/ })).toBeDisabled(); // not until the provider is chosen
@@ -430,6 +462,7 @@ test("cashier closes the day with the cash count", async ({ page }) => {
   await entry.getByRole("button", { name: /^Save sale/ }).click();
   await saved.getByRole("button", { name: "Back to the sheet" }).click();
   await expect(page.getByText(/Saved: 1 Bottle × Konyagi ndogo 200ml, TZS 4,500\. Receipt/)).toBeVisible();
+  await page.setViewportSize({ width: 1366, height: 768 });
   await expect(konyagi.getByRole("cell").nth(4)).toHaveText("15");
   await expect(konyagi.getByRole("cell").nth(5)).toHaveText(/^58\b/);
 

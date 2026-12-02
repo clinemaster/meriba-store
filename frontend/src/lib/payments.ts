@@ -1,6 +1,19 @@
 /** Payment categories and providers on screen: labels, icons, colours, the filter address and the payment rows of a sale. */
 
+import { toneFor } from "./theme";
 import type { PaymentMethod, PaymentProvider } from "./types";
+
+const CATEGORY_TONE: Record<string, number> = { cash: 0, phone: 1, bank: 2, card: 3, wallet: 4 };
+
+/** Cash is green, mobile money orange, bank blue, and so on; other categories get a stable colour from their name. */
+export function categoryTone(method: { icon?: string; name: string }, chosen: boolean): string {
+  return toneFor(method.name, chosen, CATEGORY_TONE[method.icon ?? ""]);
+}
+
+/** Each provider keeps its own colour wherever it appears, whatever its position in the list. */
+export function providerTone(name: string, chosen: boolean): string {
+  return toneFor(name, chosen);
+}
 
 export const CATEGORY_ICONS: Record<string, { glyph: string; label: string }> = {
   cash: { glyph: "💵", label: "Cash" },

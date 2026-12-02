@@ -42,7 +42,7 @@ function StockLevels() {
     <section aria-label="Stock levels" className="card">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">Stock levels</h2>
-        <Link href="/receive" className="btn-secondary">Receive Stock</Link>
+        <Link href="/receive" className="btn-secondary btn-view">Receive Stock</Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {STOCK_ORDER.map((s) => (
@@ -134,12 +134,12 @@ export default function HomePage() {
           {shift ? (
             <>
               <Link href="/sheet" className="btn-primary btn-big">Daily Sheet</Link>
-              <Link href="/sales" className="btn-secondary btn-big">Today&apos;s Sales</Link>
-              <Link href="/day/close" className="btn-secondary btn-big">Close Day</Link>
+              <Link href="/sales" className="btn-secondary btn-add btn-big">Today&apos;s Sales</Link>
+              <Link href="/day/close" className="btn-secondary btn-caution btn-big">Close Day</Link>
             </>
           ) : data.closed_shift_today ? (
             <>
-              <Link href="/sales" className="btn-secondary btn-big">Today&apos;s Sales</Link>
+              <Link href="/sales" className="btn-secondary btn-add btn-big">Today&apos;s Sales</Link>
               <p className="self-center text-slate-600 sm:col-span-2">Your day is closed. You can start again tomorrow.</p>
             </>
           ) : (
@@ -169,10 +169,10 @@ export default function HomePage() {
             </p>
           )}
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/closing" className="btn-secondary">Daily Closing</Link>
-            <Link href="/payments" className="btn-secondary">Payments</Link>
-            <Link href="/products" className="btn-secondary">Products</Link>
-            <Link href="/stock" className="btn-secondary">Stock</Link>
+            <Link href="/closing" className="btn-secondary btn-caution">Daily Closing</Link>
+            <Link href="/payments" className="btn-secondary btn-download">Payments</Link>
+            <Link href="/products" className="btn-secondary btn-view">Products</Link>
+            <Link href="/stock" className="btn-secondary btn-view">Stock</Link>
             {user.role === "OWNER" && <Link href="/users" className="btn-secondary">Users</Link>}
           </div>
         </section>

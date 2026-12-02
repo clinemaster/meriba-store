@@ -173,7 +173,7 @@ export default function CloseDayPage() {
           <Alert kind="warning">After closing you cannot add or change sales for this shift. Only the Owner or Accountant can make corrections.</Alert>
           <div className="mt-4 flex gap-3">
             <button className="btn-primary btn-compact" disabled={busy} onClick={submit}>{busy ? "Closing…" : "Yes, close my shift"}</button>
-            <button className="btn-secondary btn-compact" disabled={busy} onClick={() => setConfirming(false)}>Go back</button>
+            <button className="btn-secondary btn-compact btn-cancel" disabled={busy} onClick={() => setConfirming(false)}>Go back</button>
           </div>
         </Modal>
       )}

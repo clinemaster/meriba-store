@@ -36,51 +36,130 @@
   --focus: 37 99 235;         /* keyboard focus outline on light surfaces */
 }
 
+/*
+ * Mobile first. The base styles are made for a thumb on a phone or tablet: 16px text (so 1rem-based sizes such as
+ * min-h-11 give 44px touch targets, and phones do not zoom into a box when it is tapped). From 1024px, where the menu
+ * is always showing and a mouse is likely, everything tightens to the compact 14px sizes the desk screens use.
+ */
 @layer base {
-  html { font-size: 14px; }
-  body { @apply bg-canvas text-ink antialiased; font-size: 14px; }
-  label { font-size: 13px; line-height: 1.4; }
+  :root { --btn-h: 2.75rem; --btn-px: 1rem; --btn-fs: 1rem; }
+  html { font-size: 16px; }
+  body { @apply bg-canvas text-ink antialiased; font-size: 1rem; }
+  label { font-size: 0.9286rem; line-height: 1.4; }
+  /* No double-tap zoom delay on controls: a till needs every tap to count at once. */
+  a, button, input, select, textarea, summary { touch-action: manipulation; }
   /* A clear outline around whatever the keyboard is on: 5.2:1 on white (the old amber ring was 1.7:1). */
   :focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 2px; }
 }
 
+@media (min-width: 1024px) {
+  html { font-size: 14px; }
+}
+
+/* Sidebar: groups slide open, icons lift on hover, links nudge right. */
+@keyframes nav-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.nav-open { animation: nav-open 180ms ease-out; }
+.nav-item .nav-icon, .nav-group .nav-icon { transition: transform 180ms ease; }
+.nav-item:hover .nav-icon, .nav-group:hover .nav-icon { transform: scale(1.18) rotate(-6deg); }
+.nav-item { transition: transform 150ms ease, background-color 150ms ease; }
+.nav-item:hover { transform: translateX(4px); }
+.nav-item:active, .nav-group:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .nav-open { animation: none; }
+  .nav-item, .nav-item .nav-icon, .nav-group .nav-icon { transition: none; }
+  .nav-item:hover, .nav-item:hover .nav-icon, .nav-group:hover .nav-icon { transform: none; }
+}
+
 @layer components {
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
-  /* Primary: the one main thing to do on a screen. Secondary: quieter. Danger: changes that cannot be undone. */
-  .btn-compact {
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: 12px;
+  /*
+   * ONE button. Every button (.btn, -primary, -secondary, -danger, -compact, -table, -sm) has the same height, padding,
+   * text size and corners, taken from the --btn-* tokens below; the variants differ only in colour. Colours alone are
+   * animated (never size or layout), so a button never jumps or flickers when pointed at, pressed or disabled.
+   */
+  .btn, .btn-secondary, .btn-compact, .btn-table, .btn-sm, .btn-add, .btn-view, .btn-download, .btn-cancel, .btn-delete, .btn-caution, .btn-share, .btn-print {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent text-center font-semibold;
+    box-sizing: border-box;
+    min-height: var(--btn-h);
+    padding: 0 var(--btn-px);
+    font-size: var(--btn-fs);
     line-height: 1.25;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
   }
-  .btn-primary { @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700; }
-  .btn-secondary { @apply btn border border-line-strong bg-surface text-ink hover:border-brand-600 hover:bg-brand-50; }
-  .btn-danger { @apply btn bg-danger text-white shadow-sm hover:bg-danger-ink; }
+  .btn:disabled, .btn-secondary:disabled, .btn-compact:disabled, .btn-table:disabled, .btn-sm:disabled, .btn-icon:disabled, .btn-add:disabled, .btn-view:disabled, .btn-download:disabled, .btn-cancel:disabled, .btn-delete:disabled, .btn-caution:disabled, .btn-share:disabled, .btn-print:disabled { @apply cursor-not-allowed opacity-50; }
+  /* Primary: the one main thing to do on a screen. Secondary: quieter. Danger: changes that cannot be undone. */
+  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+  /* Everyday buttons: solid teal and rounded. The meaning classes below override the colour for specific actions. */
+  .btn-secondary, .btn-compact, .btn-table, .btn-sm { @apply rounded-xl border-teal-700 bg-teal-600 text-white shadow-sm hover:border-teal-800 hover:bg-teal-700; }
+  .btn-danger { @apply btn bg-danger text-white hover:bg-danger-ink; }
+  /* Meaning by colour: solid, rounded and unmistakable. Add to .btn-secondary / .btn-compact / .btn-sm. */
+  .btn-add, .btn-view, .btn-download, .btn-cancel, .btn-delete, .btn-caution, .btn-share { @apply rounded-xl text-white shadow-sm; }
+  .btn-add { @apply border-emerald-700 bg-emerald-600 hover:border-emerald-800 hover:bg-emerald-700; }
+  .btn-view { @apply border-sky-700 bg-sky-600 hover:border-sky-800 hover:bg-sky-700; }
+  .btn-download { @apply border-indigo-700 bg-indigo-600 hover:border-indigo-800 hover:bg-indigo-700; }
+  .btn-cancel { @apply border-slate-600 bg-slate-500 hover:border-slate-700 hover:bg-slate-600; }
+  .btn-delete { @apply border-rose-700 bg-rose-600 hover:border-rose-800 hover:bg-rose-700; }
+  .btn-caution { @apply border-orange-600 bg-orange-500 hover:border-orange-700 hover:bg-orange-600; }
+  .btn-share { @apply border-emerald-700 bg-emerald-600 hover:bg-emerald-700; }
+  .btn-primary, .btn-danger { @apply rounded-xl; }
+  .btn-print { @apply rounded-xl border-indigo-700 bg-indigo-600 text-white shadow-sm hover:bg-indigo-700; }
   .btn-big { @apply min-h-[4rem] flex-col text-lg; }
   .input { @apply block min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-base placeholder:text-slate-500 focus:border-brand-600; }
-  .card { @apply rounded-xl border border-line bg-surface p-4 shadow-sm; }
+  .card { @apply rounded-xl border border-line bg-surface p-3 shadow-sm sm:p-4; }
 
-  /* MERIBA compact data tables with shared design tokens */
+  /* Date boxes: same rounded look as the drop-downs, with a teal calendar icon that opens the calendar card. */
+  input[type="date"] {
+    @apply cursor-pointer rounded-xl border border-slate-300 bg-white font-medium text-slate-800 shadow-sm hover:border-teal-500;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9488' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='3'/%3E%3Cpath d='M3 10h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.2rem;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0; width: 1.5rem; cursor: pointer; }
+  input[type="date"]:focus { @apply border-teal-600 outline-none ring-4 ring-teal-100; }
+  input[type="date"]:disabled { @apply cursor-not-allowed bg-slate-100 opacity-60; }
+
+  /* Drop-down menus: rounded, soft shadow, own chevron, clear focus ring and a roomy, readable list. */
+  select.input, .table select {
+    @apply cursor-pointer rounded-xl border border-slate-300 bg-white font-medium text-slate-800 shadow-sm hover:border-teal-500;
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230d9488' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.1rem;
+    transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  }
+  select.input[data-open], .table select[data-open] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230d9488' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l5-5 5 5'/%3E%3C/svg%3E");
+  }
+  select.input:focus, select.input[data-open], .table select:focus, .table select[data-open] { @apply border-teal-600 outline-none ring-4 ring-teal-100; }
+  select.input:disabled, .table select:disabled { @apply cursor-not-allowed bg-slate-100 opacity-60 hover:border-slate-300; }
+  select.input option, .table select option { @apply bg-white py-2 text-slate-800; }
+  select.input option:checked, .table select option:checked { background: #dbeafe; color: #1e3a8a; font-weight: 600; }
+
+  /* MERIBA data tables with shared design tokens: roomy on a phone or tablet, compact on a desk screen (below). */
   .table {
     @apply w-full text-left;
-    font-size: 11.5px;
-    line-height: 1.2;
+    font-size: 0.875rem;
+    line-height: 1.3;
     border-collapse: collapse;
   }
 
   .table th {
     @apply border-b-2 border-line bg-neutral-soft font-semibold text-ink-muted;
-    font-size: 11px;
-    line-height: 1.2;
-    padding: 4px 5px;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    padding: 8px;
     white-space: nowrap;
   }
 
   .table td {
     @apply border-b border-slate-100 align-middle;
-    font-size: 11.5px;
-    line-height: 1.2;
-    padding: 3px 5px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    padding: 8px;
   }
 
   .table tfoot td {
@@ -89,36 +168,41 @@
 
   .table input,
   .table select {
-    font-size: 11px;
-    padding: 3px 5px;
+    font-size: 1rem;
+    padding: 6px 8px;
     box-sizing: border-box;
-  }
-
-  .table button {
-    font-size: 11px;
-    padding: 3px 6px;
   }
 
   .num { @apply text-right tabular-nums; }
   .th-sort { @apply whitespace-nowrap font-semibold underline-offset-2 hover:underline; }
 
-  /* Row buttons: side by side, 28px high with a mouse, larger where fingers tap. */
+  /* Row buttons: side by side, large enough for a finger. A mouse on a desk screen gets the small ones (below). */
   .actions-cell { @apply w-px whitespace-nowrap text-right; }
-  .row-actions { @apply flex items-center justify-end; gap: 4px; }
-  .btn-table { @apply inline-flex items-center justify-center whitespace-nowrap rounded-md border border-line-strong bg-surface font-semibold text-ink transition hover:border-brand-600 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50; min-height: 28px; padding: 2px 8px; font-size: 12px; }
+  .row-actions { @apply flex items-center justify-end; gap: 6px; }
+  /* Row buttons share .btn above; only the colour variants differ. */
   .btn-table-primary { @apply border-brand-600 bg-brand-600 text-white hover:bg-brand-700; }
   .btn-table-danger { @apply border-danger bg-danger text-white hover:bg-danger-ink; }
 
   /* Table toolbar and picker controls. */
-  .btn-sm { @apply inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md border border-line-strong bg-surface font-semibold text-ink transition hover:border-brand-600 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50; min-height: 32px; padding: 2px 10px; font-size: 13px; }
-  .btn-icon { @apply inline-flex shrink-0 items-center justify-center rounded-md border border-line-strong bg-surface text-ink hover:border-brand-600 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40; height: 32px; width: 32px; }
+  .btn-icon { font-size: 1.5rem; line-height: 1; @apply inline-flex shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink hover:border-brand-600 hover:bg-brand-50; box-sizing: border-box; height: var(--btn-h); width: var(--btn-h); transition: background-color 120ms ease, border-color 120ms ease; }
 }
 
-/* Where fingers tap, row and toolbar buttons grow to a usable size. */
+/* A desk screen with a mouse: the compact sizes. */
+@media (min-width: 1024px) {
+  .table { font-size: 11.5px; line-height: 1.2; }
+  .table th { font-size: 11px; line-height: 1.2; padding: 4px 5px; }
+  .table td { font-size: 11.5px; line-height: 1.2; padding: 3px 5px; }
+  .table input, .table select { font-size: 11px; padding: 3px 5px; }
+  .row-actions { gap: 4px; }
+}
+/* A desk screen with a mouse: the one button size shrinks for everything at once. */
+@media (min-width: 1024px) and (pointer: fine) {
+  :root { --btn-h: 2.25rem; --btn-px: 0.75rem; --btn-fs: 0.9286rem; }
+}
+
+/* Any touch screen, however wide (a tablet on its side): boxes stay 16px so the browser does not zoom into them. */
 @media (pointer: coarse) {
-  .btn-table { min-height: 40px; padding: 4px 12px; }
-  .btn-sm { min-height: 40px; }
-  .btn-icon { height: 40px; width: 40px; }
+  input, select, textarea, .input, .table input, .table select { font-size: 16px; }
 }
 
 /* Row under the pointer: highlighted in every table, in the action tint (amber is kept for warnings). */

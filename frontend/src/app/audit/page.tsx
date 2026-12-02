@@ -111,7 +111,7 @@ export default function AuditPage() {
                   {cols.show("who") && <td>{e.actor_username || "—"}</td>}
                   {cols.show("what") && <td>{e.summary || e.action}</td>}
                   {cols.show("reason") && <td>{e.reason}</td>}
-                  <td className="text-right"><button className="btn-secondary min-h-[2.5rem]" onClick={() => setOpen(e)}>Details</button></td>
+                  <td className="text-right"><button className="btn-secondary btn-view" onClick={() => setOpen(e)}>Details</button></td>
                 </tr>
               ))}
             </tbody>
@@ -119,8 +119,8 @@ export default function AuditPage() {
         )}
         {pages > 1 && (
           <div className="mt-3 flex items-center justify-end gap-3">
-            <button className="btn-secondary min-h-[2.5rem]" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span>
-            <button className="btn-secondary min-h-[2.5rem]" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+            <button className="btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span>
+            <button className="btn-secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
           </div>
         )}
       </div>
@@ -141,7 +141,7 @@ export default function AuditPage() {
               <div><div className="font-semibold">After</div><pre className="max-h-64 overflow-auto rounded-lg bg-slate-100 p-3">{pretty(open.after)}</pre></div>
             </div>
           </details>
-          <button className="btn-secondary mt-4" onClick={() => setOpen(null)}>Close</button>
+          <button className="btn-secondary btn-cancel mt-4" onClick={() => setOpen(null)}>Close</button>
         </Modal>
       )}
     </div>

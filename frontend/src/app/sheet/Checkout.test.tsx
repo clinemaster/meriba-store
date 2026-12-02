@@ -2,18 +2,21 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SheetSale } from "./SheetSale";
+import { priceCart, type CartEntry } from "@/lib/cart";
 
-const line = { product: 7, details: "Konyagi ndogo 200ml", sales_price: "4500", closing_stock: "30" };
-const product = {
-  id: 7, sku: "P00007", name: "Konyagi ndogo", package_size: "200ml", pack_description: "", base_unit: "Bottle",
-  category: null, category_name: "", brand: "", selling_price: "4500.00", is_active: true, stock_on_hand: "30.000", stock_status: "IN_STOCK",
-  units: [{ id: 9, name: "Crate", factor: "12.000", selling_price: "50000.00", is_verified: true, is_active: true }],
-};
+import { Checkout } from "./Checkout";
+
+const sheet = [
+  { product: 7, details: "Konyagi ndogo 200ml", unit: "Bottle", sales_price: "4500", closing_stock: "30" },
+  { product: 8, details: "Safari Kubwa", unit: "Bottle", sales_price: "2000", closing_stock: "10" },
+];
+const packs = { 7: [{ id: 9, name: "Crate", factor: "12.000", selling_price: "50000.00", is_verified: true, is_active: true }] };
+const konyagi = (quantity: number, unitId: number | null = null): CartEntry => ({ productId: 7, unitId, name: "Konyagi ndogo 200ml", quantity: String(quantity) });
+const safari = (quantity: number): CartEntry => ({ productId: 8, unitId: null, name: "Safari Kubwa", quantity: String(quantity) });
 const savedSale = {
   id: 1, receipt_number: "MB-20261102-0001", status: "COMPLETED", status_label: "Completed", business_date: "2026-11-02",
   created_at: "2026-11-02T09:00:00Z", cashier_name: "Asha", subtotal: "9000.00", total: "9000.00", amount_tendered: "10000.00", change_due: "1000.00",
-  items: [{ id: 1, product_name: "Konyagi ndogo 200ml", unit_name: "Bottle", quantity: "2.000", unit_price: "4500.00", line_total: "9000.00" }],
+  items: [{ id: 1, product: 7, product_name: "Konyagi ndogo 200ml", unit_name: "Bottle", quantity: "2.000", unit_price: "4500.00", line_total: "9000.00" }],
   payments: [{ id: 1, method_name: "Cash", is_cash: true, amount: "9000.00", tendered: "10000.00", reference: "", status: "RECORDED" }],
   void_reason: "", voided_by_name: "",
 };
@@ -32,6 +35,8 @@ let salePosts: { request_key: string; items: unknown[]; payments: unknown[] }[];
 let saleResponder: () => Promise<Response>;
 let onSaved: ReturnType<typeof vi.fn>;
 let onClose: ReturnType<typeof vi.fn>;
+let onUnconfirmed: ReturnType<typeof vi.fn>;
+let onRefused: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   document.cookie = "csrftoken=test-token";
@@ -39,6 +44,8 @@ beforeEach(() => {
   saleResponder = () => json(savedSale, 201);
   onSaved = vi.fn();
   onClose = vi.fn();
+  onUnconfirmed = vi.fn();
+  onRefused = vi.fn();
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     if (url.includes("/sales/") && init?.method === "POST") {
       salePosts.push(JSON.parse(String(init.body)));
@@ -46,23 +53,36 @@ beforeEach(() => {
     }
     if (url.includes("/payment-methods/")) return json(methods);
     if (url.includes("/settings/")) return json({ branch_name: "MERIBA Main Branch", receipt_header: "MERIBA STORE", receipt_footer: "", split_payments_enabled: true });
-    if (url.includes("/products/7/")) return json(product);
     return json({ message: "not mocked" }, 404);
   }));
 });
 
-async function open(quantity = 2) {
-  render(<SheetSale line={line} quantity={quantity} onClose={onClose} onSaved={onSaved} />);
+async function open(entries: CartEntry[] = [konyagi(2)], unconfirmed = false) {
+  render(<Checkout rows={priceCart(entries, sheet, packs)} requestKey="key-1" unconfirmed={unconfirmed} onUnconfirmed={onUnconfirmed}
+    onClose={onClose} onSaved={onSaved} onRefused={onRefused} />);
   await screen.findByRole("radio", { name: /Cash/ });
-  await screen.findByLabelText("Sold as");
 }
 const saveButton = () => screen.getByRole("button", { name: /^Save sale/ });
 
-describe("a sale typed on the Daily Sheet", () => {
-  it("shows the total for the quantity typed on the sheet", async () => {
-    await open();
-    expect(screen.getByLabelText("Quantity sold")).toHaveValue("2");
-    expect(screen.getByTestId("sale-total")).toHaveTextContent("TZS 9,000");
+describe("taking payment for the current sale", () => {
+  it("lists every product with its amount and adds them into one total", async () => {
+    await open([konyagi(2), safari(3)]);
+    const items = within(screen.getByRole("list", { name: "Products in this sale" })).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent("2 Bottle × TZS 4,500");
+    expect(items[0]).toHaveTextContent("TZS 9,000");
+    expect(items[1]).toHaveTextContent("TZS 6,000");
+    expect(screen.getByTestId("sale-total")).toHaveTextContent("TZS 15,000");
+  });
+
+  it("sends all the products, bottles and packages, as one sale", async () => {
+    const user = userEvent.setup();
+    await open([konyagi(2), konyagi(1, 9), safari(3)]);
+    expect(screen.getByTestId("sale-total")).toHaveTextContent("TZS 65,000");
+    await user.click(saveButton());
+    await waitFor(() => expect(salePosts).toHaveLength(1));
+    expect(salePosts[0].items).toEqual([{ product: 7, quantity: 2 }, { product: 7, quantity: 1, unit: 9 }, { product: 8, quantity: 3 }]);
+    expect(salePosts[0].payments).toEqual([{ method: 1, amount: "65000.00", reference: "" }]);
   });
 
   it("shows change for cash and blocks saving when the amount is too small", async () => {
@@ -79,9 +99,18 @@ describe("a sale typed on the Daily Sheet", () => {
   });
 
   it("will not save more than is left in stock and says so in plain words", async () => {
-    await open(31);
+    await open([konyagi(31)]);
     expect(screen.getByRole("alert")).toHaveTextContent("Only 30 of Konyagi ndogo 200ml left in stock.");
     expect(saveButton()).toBeDisabled();
+  });
+
+  it("lets a sale with no answer be retried even when its own stock deduction makes the stock look short", async () => {
+    const user = userEvent.setup();
+    await open([konyagi(31)], true);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await user.click(saveButton());
+    await waitFor(() => expect(salePosts).toHaveLength(1));
+    expect(salePosts[0].request_key).toBe("key-1");
   });
 
   it("a double click saves the sale only once (AT-UX-06), then shows the receipt", async () => {
@@ -101,6 +130,16 @@ describe("a sale typed on the Daily Sheet", () => {
     expect(onSaved).toHaveBeenCalledTimes(1);
   });
 
+  it("cannot be closed while the sale is being saved", async () => {
+    const user = userEvent.setup();
+    saleResponder = () => new Promise<Response>(() => {});
+    await open();
+    await user.click(saveButton());
+    await user.keyboard("{Escape}");
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Back to the sale" })).toBeDisabled();
+  });
+
   it("keeps what was typed after a connection problem and retries with the same key (AT-UX-04)", async () => {
     const user = userEvent.setup();
     saleResponder = () => Promise.reject(new TypeError("Failed to fetch"));
@@ -117,23 +156,35 @@ describe("a sale typed on the Daily Sheet", () => {
     expect(salePosts[1].request_key).toBe(salePosts[0].request_key); // the server will treat it as the same sale
     expect(salePosts[1].items).toEqual([{ product: 7, quantity: 2 }]);
     expect(salePosts[1].payments).toEqual([{ method: 1, amount: "9000.00", reference: "" }]);
+    expect(onUnconfirmed.mock.calls).toEqual([[true], [true]]); // never marked as safely not saved
   });
 
-  it("sells a verified package at its own price, checking stock in bottles", async () => {
+  it("knows nothing was saved when the server refuses the sale, and asks for fresh figures", async () => {
     const user = userEvent.setup();
+    saleResponder = () => json({ code: "insufficient_stock", message: "Not enough stock of Konyagi ndogo 200ml. Only 1 left." }, 409);
     await open();
-    await user.selectOptions(screen.getByLabelText("Sold as"), "9");
-    expect(screen.getByTestId("sale-total")).toHaveTextContent("TZS 100,000"); // 2 crates x 50,000
-    expect(screen.getByText(/counts this as 24 bottle\(s\) in the Sales column/)).toBeInTheDocument();
-    const quantity = screen.getByLabelText("Quantity sold");
-    await user.clear(quantity);
-    await user.type(quantity, "3"); // 36 bottles, only 30 left
-    expect(screen.getByRole("alert")).toHaveTextContent("Only 30 of Konyagi ndogo 200ml left in stock.");
-    await user.clear(quantity);
-    await user.type(quantity, "2");
     await user.click(saveButton());
-    await waitFor(() => expect(salePosts).toHaveLength(1));
-    expect(salePosts[0].items).toEqual([{ product: 7, quantity: 2, unit: 9 }]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Only 1 left.");
+    expect(onUnconfirmed.mock.calls).toEqual([[true], [false]]);
+    expect(onRefused).toHaveBeenCalledTimes(1);
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it("warns when an earlier try had saved the sale without a later change", async () => {
+    const user = userEvent.setup();
+    saleResponder = () => json({ ...savedSale, already_saved: true }, 200);
+    await open([konyagi(2), safari(1)], true);
+    await user.click(saveButton());
+    expect(await screen.findByText(/An earlier try had already saved this sale/)).toBeInTheDocument();
+  });
+
+  it("does not warn when the earlier try saved exactly what is on the screen", async () => {
+    const user = userEvent.setup();
+    saleResponder = () => json({ ...savedSale, already_saved: true }, 200);
+    await open([konyagi(2)], true);
+    await user.click(saveButton());
+    await screen.findByText(/has been saved/);
+    expect(screen.queryByText(/An earlier try/)).not.toBeInTheDocument();
   });
 
   it("records cash without asking for a provider", async () => {
@@ -173,7 +224,7 @@ describe("a sale typed on the Daily Sheet", () => {
 
   it("splits one sale over cash, M-PESA and a bank", async () => {
     const user = userEvent.setup();
-    await open(4); // 18,000
+    await open([konyagi(4)]); // 18,000
     await user.click(screen.getByRole("button", { name: "Customer is paying with more than one method" }));
     await user.type(screen.getByLabelText("Cash received (TZS)"), "8000");
     const second = screen.getByRole("radiogroup", { name: "Payment 2 method" });
