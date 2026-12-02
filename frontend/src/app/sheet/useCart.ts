@@ -34,9 +34,12 @@ function restore(shiftId: number): State | null {
  */
 export function useCart(shiftId: number | null) {
   const [state, setState] = useState<State>(() => fresh(null));
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    setReady(false);
     setState((shiftId !== null && restore(shiftId)) || fresh(shiftId));
+    setReady(true);
   }, [shiftId]);
 
   useEffect(() => {
@@ -61,7 +64,7 @@ export function useCart(shiftId: number | null) {
 
   const current = state.shiftId === shiftId;
   return {
-    entries: current ? state.entries : [], requestKey: state.requestKey, unconfirmed: current && state.unconfirmed,
+    ready: ready && current, entries: current ? state.entries : [], requestKey: current ? state.requestKey : "", unconfirmed: current && state.unconfirmed,
     change, clear, setUnconfirmed,
   };
 }

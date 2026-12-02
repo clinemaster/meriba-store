@@ -60,6 +60,8 @@ export default function DailySheetPage() {
   useLiveReload(() => { if (sheet.data?.source === "LIVE") sheet.reload(); });
   const [typed, setTyped] = useState<Record<number, string>>({});
   const [paying, setPaying] = useState(false);
+  const [checkoutRefreshing, setCheckoutRefreshing] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [refused, setRefused] = useState<{ number: number; message: string } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [find, setFind] = useState("");
@@ -225,9 +227,25 @@ export default function DailySheetPage() {
             )}
           </div>}
 
+          {checkoutError && <Alert kind="error">{checkoutError}</Alert>}
           {rows.length > 0 && (
-            <SaleCart rows={rows} unconfirmed={cart.unconfirmed} onChange={(edit) => { setRefused(null); cart.change(edit); }} onClear={cart.clear}
-              onCheckout={() => { setSaved(null); setPaying(true); sheet.reload(); /* the latest prices and stock */ }} />
+            <SaleCart rows={rows} unconfirmed={cart.unconfirmed} disabled={!cart.ready || checkoutRefreshing || paying} onChange={(edit) => { setRefused(null); cart.change(edit); }} onClear={cart.clear}
+              onCheckout={async () => {
+                if (checkoutRefreshing || paying) return;
+                setCheckoutRefreshing(true);
+                setCheckoutError(null);
+                try {
+                  const freshSheet = await sheet.refresh();
+                  if (!freshSheet || freshSheet.source !== "LIVE" || freshSheet.date !== current.data?.today) {
+                    setCheckoutError("Could not refresh today's stock and prices. Please try again.");
+                    return;
+                  }
+                  setSaved(null);
+                  setPaying(true);
+                } finally {
+                  setCheckoutRefreshing(false);
+                }
+              }} />
           )}
 
           {data.stock_value && (

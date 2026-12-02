@@ -51,11 +51,32 @@ export function useLoad<T>(path: string | null) {
 
   const reload = useCallback(() => request(false), [request]);
 
+  // Explicit refresh for workflows that must wait for fresh data before continuing.
+  const refresh = useCallback(async (): Promise<T | null> => {
+    if (path === null) return null;
+
+    const id = ++latest.current;
+    setLoading(true);
+    try {
+      const result = await api<T>(path);
+      if (id !== latest.current) return null;
+      setData(result);
+      setError(null);
+      return result;
+    } catch (err) {
+      if (id !== latest.current) return null;
+      setError(errorMessage(err));
+      return null;
+    } finally {
+      if (id === latest.current) setLoading(false);
+    }
+  }, [path]);
+
   useEffect(() => () => { latest.current++; }, []);
 
   useEffect(() => {
     request(true);
   }, [request]);
 
-  return { data, error, loading, reload };
+  return { data, error, loading, reload, refresh };
 }

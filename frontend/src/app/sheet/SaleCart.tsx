@@ -12,8 +12,9 @@ import { useIsDesktop } from "@/lib/useIsDesktop";
  * Quantities and packages are changed here; payment is taken once, for everything.
  * On a phone it is a compact bar (lines, total, Take payment) so the product list stays in view; the items open on request.
  */
-export function SaleCart({ rows, unconfirmed, onChange, onClear, onCheckout }: {
-  rows: CartRow[]; unconfirmed: boolean; onChange: (edit: (entries: CartEntry[]) => CartEntry[]) => void;
+export function SaleCart({ rows, unconfirmed, disabled = false, onChange, onClear, onCheckout }: {
+  rows: CartRow[]; unconfirmed: boolean; disabled?: boolean;
+  onChange: (edit: (entries: CartEntry[]) => CartEntry[]) => void;
   onClear: () => void; onCheckout: () => void;
 }) {
   const { confirm, confirmation, asking } = useConfirm();
@@ -84,7 +85,7 @@ export function SaleCart({ rows, unconfirmed, onChange, onClear, onCheckout }: {
         {showLines && <button type="button" className="btn-secondary" disabled={asking} onClick={() => confirm({
           message: unconfirmed ? `${mayBeSaved} Clear it anyway?` : "Remove every product from this sale?", yes: "Yes, clear it", run: onClear,
         })}>Clear sale</button>}
-        <button type="button" className="btn-primary flex-1 sm:flex-none" disabled={!ready} onClick={onCheckout}>Take payment · {formatTZS(total, true)}</button>
+        <button type="button" className="btn-primary flex-1 sm:flex-none" disabled={!ready || disabled} onClick={onCheckout}>{disabled ? "Refreshing…" : "Take payment"} · {formatTZS(total, true)}</button>
       </div>
       {confirmation}
     </section>
